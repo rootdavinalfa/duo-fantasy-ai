@@ -1,0 +1,29 @@
+{
+  "title": "The Glass Orchard",
+  "premise": "Every tree in the orchard is a promise someone broke.",
+  "goal": "Return the last shard before the orchard closes.",
+  "setting": "wood",
+  "startLocation": "The orchard gate",
+  "quests": [
+    {
+      "title": "The First Shard",
+      "description": "Find the Glass Shard at the root bridge. Use it at the orchard gate.",
+      "findLocation": "The root bridge",
+      "keyItem": "Glass Shard",
+      "keyItemDescription": "A shard that shows a different sky.",
+      "useLocation": "The orchard gate",
+      "ability": "WIS",
+      "dc": 12
+    },
+    {
+      "title": "The Last Shard",
+      "description": "Find the Orchard Key in the hollow oak. Use it at the glass tree.",
+      "findLocation": "The hollow oak",
+      "keyItem": "Orchard Key",
+      "keyItemDescription": "A key grown, not cut.",
+      "useLocation": "The glass tree",
+      "ability": "INT",
+      "dc": 13
+    }
+  ]
+}

@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>PersonaForge · Chronicle</title>
+  <meta name="description" content="PersonaForge: offline AI fantasy roleplay with generated story campaigns, companions and local sampler presets.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3l1.8 6.2L20 11l-6.2 1.8L12 19l-1.8-6.2L4 11l6.2-1.8z' fill='%23d9a253'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/fonts/local.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+  <symbol id="i-mark" viewBox="0 0 24 24">
+    <path d="M12 2.8l1.9 7.3L21.2 12l-7.3 1.9L12 21.2l-1.9-7.3L2.8 12l7.3-1.9z" fill="currentColor" stroke="none"/>
+    <path d="M18.6 3.4l.5 1.7 1.7.5-1.7.5-.5 1.7-.5-1.7-1.7-.5 1.7-.5z" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="i-book" viewBox="0 0 24 24">
+    <path d="M4 5.5c2.6-.9 5.4-.8 8 .7 2.6-1.5 5.4-1.6 8-.7v13c-2.6-.9-5.4-.8-8 .7-2.6-1.5-5.4-1.6-8-.7z"/>
+    <path d="M12 6.2v13"/>
+  </symbol>
+  <symbol id="i-mask" viewBox="0 0 24 24">
+    <path d="M4.5 7.5c2.8-1.4 5.2-.6 7.5 1.4 2.3-2 4.7-2.8 7.5-1.4-.3 5.6-3.4 9.2-7.5 9.2s-7.2-3.6-7.5-9.2z"/>
+    <path d="M8 10.2c.5-.4 1.1-.4 1.6 0M14.4 10.2c.5-.4 1.1-.4 1.6 0M10 13.6c1.3.8 2.7.8 4 0"/>
+  </symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24">
+    <path d="M12 3l1.6 6.1L20 11l-6.4 1.9L12 19l-1.6-6.1L4 11l6.4-1.9z"/>
+    <path d="M18.5 16.5l.6 1.9 1.9.6-1.9.6-.6 1.9-.6-1.9-1.9-.6 1.9-.6z"/>
+  </symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24">
+    <path d="M12 3l7 2.8v5.7c0 4.5-3 7.6-7 9.5-4-1.9-7-5-7-9.5V5.8z"/>
+    <path d="M9.2 12.2l2 2 3.8-4"/>
+  </symbol>
+  <symbol id="i-map" viewBox="0 0 24 24">
+    <path d="M4 6.5l5-2 6 2 5-2v13l-5 2-6-2-5 2z"/>
+    <path d="M9 4.5v13M15 6.5v13"/>
+  </symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24">
+    <path d="M4.5 12h15M14 6.5l5.5 5.5L14 17.5"/>
+  </symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24">
+    <path d="M12 5.5v13M5.5 12h13"/>
+  </symbol>
+  <symbol id="sigil-sword" viewBox="0 0 24 24">
+    <path d="M12 2.5l2 3.2v8.8h-4V5.7z"/>
+    <path d="M7 14.5h10M12 14.5v5M10 20.5h4"/>
+  </symbol>
+  <symbol id="sigil-key" viewBox="0 0 24 24">
+    <circle cx="8.8" cy="9.2" r="3.7"/>
+    <path d="M11.4 12.1L20 20.7M16.4 17.1l2.1-2.1M18.8 19.5l2.1-2.1"/>
+  </symbol>
+  <symbol id="sigil-sun" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="3.6"/>
+    <path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7"/>
+  </symbol>
+  <symbol id="sigil-dagger" viewBox="0 0 24 24">
+    <path d="M12 2.5l1.7 3.4v7.6h-3.4V5.9z"/>
+    <path d="M8.2 13.5h7.6M12 13.5v6M10.3 19.5h3.4"/>
+  </symbol>
+  <symbol id="sigil-leaf" viewBox="0 0 24 24">
+    <path d="M4.8 19.2C4.8 11.2 10.8 5.6 19.2 4.8c.8 8.4-4.8 14.4-12.8 14.4z"/>
+    <path d="M5.2 18.8c3.6-3.6 6.8-6.4 11.6-9.6"/>
+  </symbol>
+  <symbol id="sigil-wand" viewBox="0 0 24 24">
+    <path d="M4.5 20.5L15 10"/>
+    <path d="M17 3l1 2.6 2.6 1L18 7.6 17 10l-1-2.4-2.6-1 2.6-1z"/>
+  </symbol>
+  <symbol id="sigil-lute" viewBox="0 0 24 24">
+    <ellipse cx="9.6" cy="16.2" rx="4.6" ry="5.2"/>
+    <path d="M13 12l6-8 2 2-8 6M9 18.5h1.2"/>
+  </symbol>
+</svg>
+
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="#chronicle" aria-label="PersonaForge chronicle">
+      <svg class="brand-mark" aria-hidden="true"><use href="#i-mark"/></svg>
+      <span class="brand-name">PersonaForge</span>
+    </a>
+
+    <div class="side-campaign">
+      <p class="side-label">Campaign</p>
+      <a class="side-story" href="#stories">
+        <span class="side-story-title" id="side-story-title">No campaign</span>
+        <span class="side-story-meta" id="side-story-meta">Set up a story and a companion</span>
+      </a>
+      <div class="side-campaign-links">
+        <a id="side-enter" href="#chronicle">Set up</a>
+        <a href="#character">Sheet</a>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="Main">
+      <a class="nav-new" href="#setup" data-nav="setup">
+        <svg class="nav-icon" aria-hidden="true"><use href="#i-plus"/></svg>
+        <span>New campaign</span>
+      </a>
+      <p class="nav-group">Play</p>
+      <a href="#chronicle" data-nav="chronicle">
+        <svg class="nav-icon" aria-hidden="true"><use href="#i-book"/></svg>
+        <span>Chronicle</span>
+      </a>
+      <a href="#stories" data-nav="stories">
+        <svg class="nav-icon" aria-hidden="true"><use href="#i-map"/></svg>
+        <span>Story</span>
+      </a>
+      <a href="#companions" data-nav="companions">
+        <svg class="nav-icon" aria-hidden="true"><use href="#i-mask"/></svg>
+        <span>Companions</span>
+      </a>
+      <p class="nav-group">Configure</p>
+      <a href="#engine" data-nav="engine">
+        <svg class="nav-icon" aria-hidden="true"><use href="#i-spark"/></svg>
+        <span>Engine</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-foot">
+      <p class="foot-strong" id="side-foot">6 companions · 1 world</p>
+      <p class="foot-meta">Mistral 7B · 4.4 GB on device</p>
+      <p class="foot-meta">Prototype · sample data</p>
+    </div>
+  </aside>
+
+  <header class="topbar">
+    <a class="topbar-brand" href="#chronicle" aria-label="PersonaForge chronicle">
+      <svg class="brand-mark" aria-hidden="true"><use href="#i-mark"/></svg>
+      <span>PersonaForge</span>
+    </a>
+    <p class="offline"><span class="offline-dot" aria-hidden="true"></span>On-device · no cloud</p>
+    <div class="topbar-end">
+      <a class="model-link" href="#engine">
+        <span class="model-link-name">Mistral 7B</span>
+        <span class="model-link-quant">Q4_K_M</span>
+        <svg class="arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
+      </a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section id="view-chronicle" class="view view-chat" data-view="chronicle" aria-labelledby="chat-title">
+      <div class="chat">
+        <header class="chat-head">
+          <span class="chat-sigil" id="chat-sigil" aria-hidden="true"></span>
+          <div class="chat-title-wrap">
+            <h1 id="chat-title">Lyra Duskmere</h1>
+            <p class="chat-sub" id="chat-sub">Arcane thief · Chapter I · The Gilded Archive</p>
+          </div>
+          <div class="self-block" id="chat-self">
+            <div class="self-line">
+              <p class="self-name"><span class="self-sigil" id="self-sigil" aria-hidden="true"></span><span id="self-name"></span></p>
+              <p class="chat-meta" id="chat-meta">Saved · turn 8</p>
+            </div>
+            <div class="self-line self-vitals">
+              <span class="self-hp-label">HP</span>
+              <b class="self-hp" id="self-hp">12/12</b>
+              <span class="self-hp-track"><span class="self-hp-fill" id="self-hp-fill"></span></span>
+              <span class="self-ac" id="self-ac">AC 16</span>
+              <a class="self-sheet" href="#character">Sheet</a>
+            </div>
+          </div>
+        </header>
+
+        <div class="hud" id="mobile-hud" aria-label="Scene meters"></div>
+
+        <p class="sr-only" id="chat-status" role="status"></p>
+        <ol class="messages" id="messages"></ol>
+
+        <div class="composer">
+          <div class="chips" id="chips" aria-label="Suggested actions"></div>
+          <form class="compose-form" id="compose">
+            <label class="sr-only" for="input">Your reply</label>
+            <textarea id="input" rows="1" placeholder="Speak, act, or describe…" autocomplete="off"></textarea>
+            <div class="compose-foot">
+              <p class="compose-hint">
+                <span class="hint-full">Enter sends · shift + enter for a new line · </span><em>asterisks</em> mark actions
+              </p>
+              <button type="submit" class="primary" id="send" disabled>Send</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <aside class="rail" id="rail" aria-label="Scene state"></aside>
+    </section>
+    <section id="view-setup" class="view view-scroll" data-view="setup" aria-labelledby="setup-heading" hidden>
+      <div class="page-head">
+        <div>
+          <h1 id="setup-heading">New campaign</h1>
+          <p class="page-sub">Story first, then the character sheet that plays it, then the companion who shares it.</p>
+        </div>
+        <p class="page-note">Saves on this device</p>
+      </div>
+
+      <nav class="setup-steps" id="setup-steps" aria-label="Setup steps"></nav>
+      <div class="setup-body" id="setup-body"></div>
+      <div class="setup-foot">
+        <button type="button" class="ghost" id="setup-back">Back</button>
+        <button type="button" class="primary" id="setup-next">Continue</button>
+      </div>
+    </section>
+
+    <section id="view-stories" class="view view-scroll" data-view="stories" aria-labelledby="stories-title" hidden>
+      <div class="page-head">
+        <div>
+          <h1 id="stories-title">Story</h1>
+          <p class="page-sub">Resume a world, switch campaigns, or set up a new story with its character and companion.</p>
+        </div>
+        <div class="page-actions">
+          <a class="primary small" href="#setup">New campaign</a>
+          <p class="page-note">Progress saves on this device</p>
+        </div>
+      </div>
+
+      <div id="story-active"></div>
+
+      <div class="stories-columns">
+        <section class="panel" aria-labelledby="catalog-h">
+          <div class="panel-head"><h2 id="catalog-h">Story catalog</h2><p>Switch anytime; each world keeps its own progress.</p></div>
+          <div class="story-catalog" id="story-catalog"></div>
+        </section>
+      </div>
+    </section>
+    <section id="view-character" class="view view-scroll" data-view="character" aria-labelledby="character-title" hidden>
+      <div class="page-head">
+        <div>
+          <h1 id="character-title">Character sheet</h1>
+          <p class="page-sub">A D&amp;D-style sheet for the player. Edit anything; the campaign auto-saves.</p>
+        </div>
+        <p class="page-note">Auto-saves on this device</p>
+      </div>
+
+      <div class="sheet-head panel">
+        <div class="sheet-identity">
+          <span class="sheet-sigil" id="sheet-sigil" aria-hidden="true"></span>
+          <div class="sheet-id-fields">
+            <label class="field-label" for="char-name">Name</label>
+            <input class="sheet-name" id="char-name" maxlength="40" autocomplete="off" spellcheck="false">
+            <div class="sheet-meta-fields">
+              <label class="mini-field"><span>Race</span>
+                <select id="char-race">
+                  <option>Human</option><option>Elf</option><option>Dwarf</option>
+                  <option>Halfling</option><option>Tiefling</option><option>Half-orc</option>
+                </select>
+              </label>
+              <label class="mini-field"><span>Background</span>
+                <select id="char-background">
+                  <option>Soldier</option><option>Criminal</option><option>Acolyte</option>
+                  <option>Sage</option><option>Outlander</option><option>Entertainer</option>
+                </select>
+              </label>
+              <p class="sheet-class-line" id="sheet-class-line">Fighter · Level 1</p>
+            </div>
+          </div>
+        </div>
+        <div class="sheet-vitals">
+          <div class="vital vital-hp"><span>Hit points</span><b id="sheet-hp">12/12</b><div class="vital-track"><div id="sheet-hp-fill"></div></div></div>
+          <div class="vital"><span>AC</span><b id="sheet-ac">16</b></div>
+          <div class="vital"><span>Speed</span><b>30 ft</b></div>
+          <div class="vital"><span>Prof</span><b id="sheet-prof">+2</b></div>
+          <div class="vital"><span>Level</span><b id="sheet-level">1</b><small id="sheet-xp">0/10</small></div>
+        </div>
+      </div>
+
+      <div class="sheet-presets" id="class-presets" role="group" aria-label="Class presets"></div>
+      <p class="class-note">Choosing a class resets its ability scores, hit points and starting pack. Your name, campaign and gold stay.</p>
+
+      <div class="sheet-body">
+        <section class="panel ability-panel" aria-labelledby="abilities-h">
+          <div class="panel-head"><h2 id="abilities-h">Abilities</h2><p>Edit scores; modifiers and checks follow.</p></div>
+          <div class="abilities" id="abilities"></div>
+          <div class="sheet-derived" id="sheet-derived"></div>
+        </section>
+        <section class="panel gear-panel" aria-labelledby="gear-h">
+          <div class="panel-head"><h2 id="gear-h">Pack &amp; campaign</h2><button type="button" class="text-btn" id="rest">Long rest</button></div>
+          <div class="pack" id="pack"></div>
+          <div class="campaign" id="campaign"></div>
+        </section>
+      </div>
+    </section>
+    <section id="view-companions" class="view view-scroll" data-view="companions" aria-labelledby="companions-title" hidden>
+      <div class="page-head">
+        <div>
+          <h1 id="companions-title">Companions</h1>
+          <p class="page-sub">Designed or custom. A companion carries the voice and bond through a story; each campaign keeps its own.</p>
+        </div>
+        <div class="page-actions">
+          <button type="button" class="primary small" data-open-companion>Add companion</button>
+          <p class="page-note" id="companions-note">6 designed · 0 custom</p>
+        </div>
+      </div>
+      <div class="companion-grid" id="companion-grid"></div>
+    </section>
+
+    <section id="view-engine" class="view view-scroll" data-view="engine" aria-labelledby="engine-title" hidden>
+      <div class="page-head">
+        <div>
+          <h1 id="engine-title">Engine</h1>
+          <p class="page-sub">The local model and sampler presets behind every reply.</p>
+        </div>
+        <p class="page-note" id="engine-note">Auto-saves on this device</p>
+      </div>
+
+      <div class="settings">
+        <section class="setting-row" aria-labelledby="model-h">
+          <div class="setting-label">
+            <h2 id="model-h">Model</h2>
+            <p>The GGUF weights behind every reply. Everything stays on this device.</p>
+          </div>
+          <div class="panel model-panel">
+            <div class="model-row">
+              <div>
+                <p class="model-name" id="model-name">Mistral 7B Instruct</p>
+                <p class="model-meta" id="model-meta">Standard tier · Q4_K_M · 4.4 GB · Metal</p>
+              </div>
+              <span class="status" id="model-status">Ready</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="setting-row" aria-labelledby="sampler-h">
+          <div class="setting-label">
+            <h2 id="sampler-h">Sampler presets</h2>
+            <p>Three starting points for the model's voice. Choosing one sets every value below.</p>
+            <p class="setting-summary" id="preset-summary" aria-live="polite"></p>
+            <div class="setting-help">
+              <p><b>Temperature</b> · how far the prose wanders</p>
+              <p><b>Min-P and Top-P</b> · how wide the word pool stays</p>
+              <p><b>Repeat penalty</b> · how hard it avoids loops</p>
+              <p><b>Context size</b> · how much of the chronicle it holds</p>
+              <p><b>Card and scene</b> · pinned on every turn</p>
+              <p><b>Story tone</b> · scene checks, damage and rewards</p>
+            </div>
+          </div>
+          <div class="panel sampler-panel">
+            <div class="preset-grid" id="preset-grid" role="group" aria-label="Sampler presets"></div>
+            <div class="custom-row" id="custom-row" hidden>
+              <p>Custom values</p>
+              <button type="button" class="text-btn" id="reset-preset">Reset to Creative RP</button>
+            </div>
+            <h3 class="panel-subhead">Generation</h3>
+            <div class="fields" id="fields"></div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottomnav" aria-label="Main">
+    <a href="#chronicle" data-nav="chronicle">
+      <svg class="nav-icon" aria-hidden="true"><use href="#i-book"/></svg>
+      <span>Chronicle</span>
+    </a>
+    <a href="#stories" data-nav="stories">
+      <svg class="nav-icon" aria-hidden="true"><use href="#i-map"/></svg>
+      <span>Story</span>
+    </a>
+    <a href="#companions" data-nav="companions">
+      <svg class="nav-icon" aria-hidden="true"><use href="#i-mask"/></svg>
+      <span>Companions</span>
+    </a>
+    <a href="#setup" data-nav="setup">
+      <svg class="nav-icon" aria-hidden="true"><use href="#i-plus"/></svg>
+      <span>New</span>
+    </a>
+    <a href="#engine" data-nav="engine">
+      <svg class="nav-icon" aria-hidden="true"><use href="#i-spark"/></svg>
+      <span>Engine</span>
+    </a>
+  </nav>
+</div>
+
+<dialog id="companion-dialog" class="companion-dialog" aria-labelledby="companion-dialog-title">
+  <form id="companion-form" class="companion-form" autocomplete="off">
+    <div class="dialog-head">
+      <div>
+        <h2 id="companion-dialog-title">New companion</h2>
+        <p>Write the voice, the manner and the opening line. They join any custom or imported story.</p>
+      </div>
+      <button type="button" class="text-btn" data-close-companion>Close</button>
+    </div>
+
+    <div class="story-form companion-fields">
+      <label class="story-field"><span>Name</span><input id="companion-name" maxlength="40" required></label>
+      <label class="story-field"><span>Pronouns</span><select id="companion-pronouns">
+        <option>they/them</option><option>she/her</option><option>he/him</option>
+      </select></label>
+      <label class="story-field"><span>Archetype</span><input id="companion-archetype" maxlength="40" placeholder="Exiled duelist"></label>
+      <label class="story-field"><span>Sigil</span><select id="companion-sigil">
+        <option value="sword">Sword</option><option value="key">Key</option><option value="sun">Sun</option>
+        <option value="dagger">Dagger</option><option value="leaf">Leaf</option><option value="wand">Wand</option>
+        <option value="lute">Lute</option>
+      </select></label>
+      <label class="story-field wide"><span>Scenario</span><textarea id="companion-scenario" rows="2" maxlength="300" placeholder="Why they are here, and what they want from the road."></textarea></label>
+      <label class="story-field"><span>Location</span><input id="companion-location" maxlength="60" placeholder="At your side"></label>
+      <label class="story-field"><span>Outfit</span><input id="companion-outfit" maxlength="40" placeholder="Road clothes"></label>
+      <label class="story-field"><span>Mood</span><input id="companion-mood" maxlength="30" placeholder="Watchful"></label>
+      <label class="story-field wide"><span>Opening line</span><textarea id="companion-welcome" rows="2" maxlength="400" placeholder="What they say when the story begins."></textarea></label>
+      <label class="story-field wide"><span>Guarded reply</span><textarea id="companion-guarded" rows="2" maxlength="400" placeholder="What they say when trust is thin."></textarea></label>
+      <label class="story-field wide"><span>Open reply</span><textarea id="companion-open" rows="2" maxlength="400" placeholder="What they say when the bond is warm."></textarea></label>
+    </div>
+    <p class="story-form-error" id="companion-error" role="alert" hidden></p>
+
+    <div class="dialog-import">
+      <p class="dialog-import-label">Or import a companion JSON</p>
+      <label class="ghost file-label">Choose JSON<input id="companion-import" type="file" accept=".json,application/json"></label>
+      <p class="story-form-error" id="companion-import-error" role="alert" hidden></p>
+    </div>
+
+    <div class="dialog-foot">
+      <button type="button" class="ghost" data-close-companion>Cancel</button>
+      <button type="submit" class="primary">Add companion</button>
+    </div>
+  </form>
+</dialog>
+
+<noscript>
+  <p class="noscript">PersonaForge needs JavaScript to render the chronicle and presets.</p>
+</noscript>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

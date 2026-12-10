@@ -1,0 +1,13 @@
+{
+  "name": "Mara Voss",
+  "pronouns": "she/her",
+  "archetype": "Storm cartographer",
+  "sigil": "wand",
+  "scenario": "She maps roads that move after rain.",
+  "location": "The drowned coast",
+  "voice": {
+    "welcome": "\"The map is wrong again. Good.\"",
+    "guarded": "\"Weather first. Trust after.\"",
+    "open": "\"You read the sky like a local.\""
+  }
+}

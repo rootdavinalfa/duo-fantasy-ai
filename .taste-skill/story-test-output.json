@@ -1,0 +1,298 @@
+{
+  "initial": {
+    "story": "The Gilded Archive",
+    "quest": "The Sealed Door",
+    "detail": "Find the Moonstone Seal at The lower vault.",
+    "keys": [
+      "Moonstone Seal The lower vault",
+      "Archivist's Signet The archivist's office",
+      "The Gilded Ledger The sealed cabinet"
+    ],
+    "chips": [
+      "*Search The lower vault for the Moonstone Seal*",
+      "*Ask Lyra about The Sealed Door*"
+    ],
+    "hp": "12/12",
+    "status": "In progress",
+    "count": "0/3",
+    "scenes": 0,
+    "chat": 5,
+    "bond": "62/100",
+    "companion": "Lyra Duskmere"
+  },
+  "character": {
+    "cls": "Wizard · Level 1",
+    "hp": "7/10",
+    "ac": "14"
+  },
+  "actions": 12,
+  "completed": {
+    "story": "The Gilded Archive",
+    "quest": "Story complete",
+    "detail": "Free play. Actions no longer change the story.",
+    "keys": [
+      "Moonstone Seal Found",
+      "Archivist's Signet Found",
+      "The Gilded Ledger Found"
+    ],
+    "chips": [
+      "*Ask what happens if it fails*",
+      "*Take the ledger*",
+      "*Listen for footsteps*"
+    ],
+    "hp": "11/20",
+    "status": "Completed · free play",
+    "count": "3/3",
+    "scenes": 12,
+    "chat": 41,
+    "bond": "73/100",
+    "companion": "Lyra Duskmere"
+  },
+  "completedScenes": [
+    {
+      "title": "On the way",
+      "effects": "Location: The sealed cabinet"
+    },
+    {
+      "title": "The Gilded Ledger",
+      "check": "DEX check · d20 16 + 4 = 20 vs DC 16 · success",
+      "effects": "Key item: The Gilded Ledger · XP +5 · Gold +16 · Level 3 · Use it at The moonlit roof"
+    },
+    {
+      "title": "On the way",
+      "effects": "Location: The moonlit roof"
+    },
+    {
+      "title": "The story ends",
+      "check": "Key item used · The Gilded Ledger",
+      "effects": "XP +5 · Gold +16 · Key item: The Gilded Ledger · Story complete · World flag: completed"
+    }
+  ],
+  "post": {
+    "before": {
+      "story": "The Gilded Archive",
+      "quest": "Story complete",
+      "detail": "Free play. Actions no longer change the story.",
+      "keys": [
+        "Moonstone Seal Found",
+        "Archivist's Signet Found",
+        "The Gilded Ledger Found"
+      ],
+      "chips": [
+        "*Ask what happens if it fails*",
+        "*Take the ledger*",
+        "*Listen for footsteps*"
+      ],
+      "hp": "11/20",
+      "status": "Completed · free play",
+      "count": "3/3",
+      "scenes": 12,
+      "chat": 41,
+      "bond": "73/100",
+      "companion": "Lyra Duskmere"
+    },
+    "after": {
+      "story": "The Gilded Archive",
+      "quest": "Story complete",
+      "detail": "Free play. Actions no longer change the story.",
+      "keys": [
+        "Moonstone Seal Found",
+        "Archivist's Signet Found",
+        "The Gilded Ledger Found"
+      ],
+      "chips": [
+        "*Ask what happens if it fails*",
+        "*Take the ledger*",
+        "*Listen for footsteps*"
+      ],
+      "hp": "11/20",
+      "status": "Completed · free play",
+      "count": "3/3",
+      "scenes": 12,
+      "chat": 43,
+      "bond": "73/100",
+      "companion": "Lyra Duskmere"
+    },
+    "chip": "*Ask what happens if it fails*"
+  },
+  "storyView": {
+    "title": "The Gilded Archive",
+    "status": "Completed · free play",
+    "progress": "3/3 quests",
+    "questStatuses": [
+      "Done",
+      "Done",
+      "Done"
+    ],
+    "questDescriptions": [
+      "Find the Moonstone Seal in the lower vault. Use it at the astral door.",
+      "Find the Archivist's Signet in the archivist's office. Use it at the warded cabinet.",
+      "Take the Gilded Ledger from the sealed cabinet. Use it at the moonlit roof to escape."
+    ],
+    "keyItems": [
+      "Moonstone Seal Found A pale disc that answers starlight.",
+      "Archivist's Signet Found A ring worn smooth by a dead man's hand.",
+      "The Gilded Ledger Found Every debt in the city, written in one hand."
+    ],
+    "catalog": [
+      {
+        "title": "The Gilded Archive",
+        "status": "Completed",
+        "action": "Active"
+      },
+      {
+        "title": "The Siege of Ashen Keep",
+        "status": "Not started",
+        "action": "Start"
+      },
+      {
+        "title": "The Blight at Ashmoor",
+        "status": "Not started",
+        "action": "Start"
+      },
+      {
+        "title": "A Toast at Midnight",
+        "status": "Not started",
+        "action": "Start"
+      },
+      {
+        "title": "The Hollowwood Crossing",
+        "status": "Not started",
+        "action": "Start"
+      },
+      {
+        "title": "The Highcourt Feast",
+        "status": "Not started",
+        "action": "Start"
+      }
+    ],
+    "hasRestart": true,
+    "hasEnter": true
+  },
+  "restarted": {
+    "status": "In progress",
+    "progress": "0/3 quests",
+    "questStatuses": [
+      "Find item",
+      "Locked",
+      "Locked"
+    ],
+    "keysFound": 0
+  },
+  "delay": {
+    "before": {
+      "story": "The Gilded Archive",
+      "quest": "The Sealed Door",
+      "detail": "Find the Moonstone Seal at The lower vault.",
+      "keys": [
+        "Moonstone Seal The lower vault",
+        "Archivist's Signet The archivist's office",
+        "The Gilded Ledger The sealed cabinet"
+      ],
+      "chips": [
+        "*Search The lower vault for the Moonstone Seal*",
+        "*Ask Lyra about The Sealed Door*"
+      ],
+      "hp": "11/20",
+      "status": "In progress",
+      "count": "0/3",
+      "scenes": 0,
+      "chat": 5,
+      "bond": "62/100",
+      "companion": "Lyra Duskmere"
+    },
+    "after": {
+      "story": "The Gilded Archive",
+      "quest": "The Sealed Door",
+      "detail": "Find the Moonstone Seal at The lower vault.",
+      "keys": [
+        "Moonstone Seal The lower vault",
+        "Archivist's Signet The archivist's office",
+        "The Gilded Ledger The sealed cabinet"
+      ],
+      "chips": [
+        "*Search The lower vault for the Moonstone Seal*",
+        "*Ask Lyra about The Sealed Door*"
+      ],
+      "hp": "11/20",
+      "status": "In progress",
+      "count": "0/3",
+      "scenes": 0,
+      "chat": 7,
+      "bond": "63/100",
+      "companion": "Lyra Duskmere"
+    }
+  },
+  "switched": {
+    "story": "The Siege of Ashen Keep",
+    "companion": "Prebuilt · Ser Aldric Vane · The west wall",
+    "activeCards": [
+      "The Siege of Ashen Keep"
+    ],
+    "progress": "0/3 quests"
+  },
+  "custom": {
+    "story": "The Sunken Bell",
+    "meta": "Custom · Fen Alder · The Hollowwood's edge",
+    "status": "In progress",
+    "quests": [
+      "The Root Bridge",
+      "The Shrine Key",
+      "The Keeper's Bell"
+    ],
+    "keyItems": [
+      "Silver Arrow",
+      "Shrine Key",
+      "Keeper's Bell"
+    ],
+    "catalogHasCustom": true
+  },
+  "customChat": {
+    "companion": "Fen Alder",
+    "firstScene": "A drowned town wakes under a bell that should not ring.",
+    "welcome": "They shoulder their bow and test the wind. \"The path is listening. Keep your voice low.\"",
+    "chips": [
+      "*Travel to The root bridge*",
+      "*Ask Fen about The Root Bridge*"
+    ]
+  },
+  "imported": {
+    "story": "The Lantern Road",
+    "meta": "Custom · Mira Thornheart · The hollow oak",
+    "quests": [
+      "The First Lantern",
+      "The Last Lantern"
+    ],
+    "keyItems": [
+      "Lantern Key",
+      "Wick of Dawn"
+    ],
+    "error": null
+  },
+  "reloaded": {
+    "companion": "Mira Thornheart",
+    "story": "The Lantern Road",
+    "quest": "The First Lantern",
+    "chips": [
+      "*Search The hollow oak for the Lantern Key*",
+      "*Ask Mira about The First Lantern*"
+    ],
+    "hp": "11/20",
+    "savedVersion": 3,
+    "stories": 4,
+    "active": "story-import-1796904866241"
+  },
+  "backup": {
+    "story": "The Lantern Road",
+    "hp": "11/20",
+    "companion": "Mira Thornheart"
+  },
+  "migrated": {
+    "story": "The Gilded Archive",
+    "companion": "Lyra Duskmere",
+    "messages": 7,
+    "hp": "11/20",
+    "version": 3
+  },
+  "errors": []
+}
