@@ -102,7 +102,7 @@ git commit -m "feat(core): add D&D character rules and class presets"
 - Consumes: `CompanionCard`, `Storyboard`, `Quest`, `KeyItem`, `StoryState`, `StoryboardSource`.
 - Produces: `SeedCatalog.companions`, `.templates`, `.packs`, `.companion(id)`, `.template(id)`, `.pack(id)`; `StoryTemplate(id, setting, companionId, title, premise, goal)`; `SettingPack(name, start, items: List<KeyItem>, quests: List<Quest>)`; `StoryFactory.create(id, board, companion, source, startLocation)`, `.restart(state, companion)`.
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 ```kotlin
 @Test fun seed_has_six_of_everything_and_valid_links() {
@@ -127,23 +127,23 @@ git commit -m "feat(core): add D&D character rules and class presets"
 }
 ```
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `./gradlew :core:jvmTest --tests "com.personaforge.core.seed.SeedCatalogTest"`
 Expected: FAIL.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 Port the six companions, six templates, and six setting packs from `data.js` (`COMPANIONS` 45-395, `CLASS_PRESETS` 424, `SETTING_PACKS` 521, `STORY_TEMPLATES` 734). Map affection/trust/tension to `startingBond`; map the three voice lines; mark all `ContentRating.SFW`. Use each companion's `welcome` as the opening line; do **not** port the prototype's prewritten `turns` arrays (PRD §3.8 defines three voice lines, not an opening script).
 
 Each setting pack exposes `start` and three quests. Build `KeyItem(id, name, description, findLocation)` from the pack items. `StoryFactory.create` sets `startLocation`, `questStatuses = [ACTIVE] + PENDING...`, `steps = [FIND] + FIND...`, `summary = ""`, `summaryThroughTurn = 0`, `completedAt = null`, `flags = emptyMap()`. `restart` returns a fresh state with the same id/board/companion/source/start, resetting location, bond to the companion's starting bond, quests, key items, flags, summary, and completion.
 
-- [ ] **Step 4: Verify pass**
+- [x] **Step 4: Verify pass**
 
 Run: `./gradlew :core:jvmTest --tests "com.personaforge.core.seed.*" --tests "com.personaforge.core.story.StoryFactoryTest"`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add core/src
