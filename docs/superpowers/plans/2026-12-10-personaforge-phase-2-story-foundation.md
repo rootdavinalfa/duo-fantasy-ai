@@ -340,7 +340,7 @@ git commit -m "feat: persist characters, companions, stories, and messages"
 - Consumes: `StoryState`, `CharacterSheet`, `SamplerPreset`, `CharacterRules`, `Dice`.
 - Produces: `SeededDice : Dice`; `StoryAction` (TRAVEL/SEARCH/USE/OTHER); `parseStoryAction(text)`; `targetLocationIn(text, state)`; `StoryDirector.resolve(state, sheet, preset, input, turn): TurnResult`.
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 ```kotlin
 @Test fun travel_changes_location_without_advancing() {
@@ -374,21 +374,21 @@ git commit -m "feat: persist characters, companions, stories, and messages"
 }
 ```
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `./gradlew :core:jvmTest --tests "com.personaforge.core.story.StoryDirectorTest"`
 Expected: FAIL.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 Port `app.js:335-349` (FNV-1a + xorshift d20), `553-600` (action parser, target location, chips helper), and `593-700` (resolution). Natural 20 succeeds, natural 1 fails; otherwise `roll + abilityMod + prof >= dc + preset.storyDcDelta`. Proficiency applies only when `quest.ability == classPreset.primary`. Success: acquire item, step USE, trust +1, XP/gold with preset deltas, level-up heals +5 capped. Failure: `damage = max(0, quest.damage + preset.storyDamageDelta - armor)`, HP floor 0, tension +2, step stays FIND. Use: only with item, at `useLocation`; complete the quest, award rewards, advance index and activate the next quest; final quest sets `StoryStatus.COMPLETED`, `completedAt`, all quests complete, and a `flags["completed"]="true"`. Return `null`/`NoProgress` for OTHER, wrong locations, or completed stories. The story is never soft-locked: failure leaves the item searchable, and HP 0 is recoverable via long rest.
 
-- [ ] **Step 4: Verify pass**
+- [x] **Step 4: Verify pass**
 
 Run: `./gradlew :core:jvmTest --tests "com.personaforge.core.story.StoryDirectorTest"`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add core/src

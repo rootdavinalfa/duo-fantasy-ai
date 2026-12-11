@@ -1,6 +1,7 @@
 package com.personaforge.core.story
 
 import com.personaforge.core.character.Ability
+import com.personaforge.core.character.CharacterSheet
 import com.personaforge.core.chat.ChatMessage
 import com.personaforge.core.companion.Bond
 import kotlinx.serialization.Serializable
@@ -86,3 +87,13 @@ data class StorySummary(
     val questCount: Int,
     val updatedAt: Long,
 )
+
+sealed interface TurnResult {
+    data class Progress(
+        val state: StoryState,
+        val sheet: CharacterSheet,
+        val scene: ChatMessage,
+    ) : TurnResult
+
+    data object NoProgress : TurnResult
+}
