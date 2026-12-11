@@ -37,6 +37,17 @@ class CompanionCardCodecTest {
         assertTrue(PngCardCodec.read(png).isFailure) // no chara chunk
     }
 
+    @Test
+    fun malformed_chunk_length_is_a_failure_not_a_crash() {
+        val malformed = readResource("card-1x1.png").copyOf(45)
+        malformed[33] = 0x7F
+        malformed[34] = 0xFF.toByte()
+        malformed[35] = 0xFF.toByte()
+        malformed[36] = 0xFF.toByte()
+        "tEXt".encodeToByteArray().copyInto(malformed, 37)
+        assertTrue(PngCardCodec.read(malformed).isFailure)
+    }
+
     private fun card() = CompanionCard(
         id = "custom-wren-ash",
         name = "Wren Ash",

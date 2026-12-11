@@ -48,6 +48,7 @@ fun CompanionsScreen(controller: CompanionsController, onBack: () -> Unit = {}) 
     var name by remember { mutableStateOf("") }
     var pronouns by remember { mutableStateOf(Pronouns.THEY_THEM) }
     var archetype by remember { mutableStateOf("") }
+    var sigil by remember { mutableStateOf("") }
     var scenario by remember { mutableStateOf("") }
     var location by remember { mutableStateOf("") }
     var outfit by remember { mutableStateOf("") }
@@ -55,6 +56,7 @@ fun CompanionsScreen(controller: CompanionsController, onBack: () -> Unit = {}) 
     var welcome by remember { mutableStateOf("") }
     var guarded by remember { mutableStateOf("") }
     var open by remember { mutableStateOf("") }
+    var exampleDialogue by remember { mutableStateOf("") }
     var affection by remember { mutableStateOf("40") }
     var trust by remember { mutableStateOf("35") }
     var tension by remember { mutableStateOf("20") }
@@ -131,6 +133,7 @@ fun CompanionsScreen(controller: CompanionsController, onBack: () -> Unit = {}) 
             }
         }
         OutlinedTextField(archetype, { archetype = it }, label = { Text("Archetype") }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(sigil, { sigil = it }, label = { Text("Sigil") }, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(scenario, { scenario = it }, label = { Text("Scenario") }, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(location, { location = it }, label = { Text("Location") }, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(outfit, { outfit = it }, label = { Text("Outfit") }, modifier = Modifier.fillMaxWidth())
@@ -138,6 +141,12 @@ fun CompanionsScreen(controller: CompanionsController, onBack: () -> Unit = {}) 
         OutlinedTextField(welcome, { welcome = it }, label = { Text("Welcome line") }, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(guarded, { guarded = it }, label = { Text("Guarded line") }, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(open, { open = it }, label = { Text("Open line") }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(
+            value = exampleDialogue,
+            onValueChange = { exampleDialogue = it },
+            label = { Text("Example dialogue") },
+            modifier = Modifier.fillMaxWidth(),
+        )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(affection, { affection = it }, label = { Text("Affection") }, modifier = Modifier.weight(1f))
             OutlinedTextField(trust, { trust = it }, label = { Text("Trust") }, modifier = Modifier.weight(1f))
@@ -149,6 +158,7 @@ fun CompanionsScreen(controller: CompanionsController, onBack: () -> Unit = {}) 
                     name = name,
                     pronouns = pronouns,
                     archetype = archetype,
+                    sigil = sigil,
                     scenario = scenario,
                     location = location,
                     outfit = outfit,
@@ -156,6 +166,7 @@ fun CompanionsScreen(controller: CompanionsController, onBack: () -> Unit = {}) 
                     welcome = welcome,
                     guarded = guarded,
                     open = open,
+                    exampleDialogue = exampleDialogue,
                     startingBond = Bond(
                         affection = affection.toIntOrNull() ?: 40,
                         trust = trust.toIntOrNull() ?: 35,
@@ -166,6 +177,7 @@ fun CompanionsScreen(controller: CompanionsController, onBack: () -> Unit = {}) 
                 if (result is CompanionCreateResult.Created) {
                     name = ""
                     archetype = ""
+                    sigil = ""
                     scenario = ""
                     location = ""
                     outfit = ""
@@ -173,6 +185,7 @@ fun CompanionsScreen(controller: CompanionsController, onBack: () -> Unit = {}) 
                     welcome = ""
                     guarded = ""
                     open = ""
+                    exampleDialogue = ""
                 }
             },
         ) { Text("Create companion") }

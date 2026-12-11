@@ -56,18 +56,22 @@ class ChronicleController(
     private var job: Job? = null
 
     suspend fun load(storyId: String) {
-        val snapshot = store.loadStory(storyId) ?: return
-        val card = store.listCompanions().firstOrNull { it.id == snapshot.state.companionId }
-            ?: SeedCatalog.companion(snapshot.state.companionId)
-            ?: SeedCatalog.companions.first()
-        val sheet = store.loadCharacter() ?: DefaultCharacter.sheet()
-        _state.value = ChronicleState(
-            story = snapshot.state,
-            sheet = sheet,
-            card = card,
-            messages = snapshot.messages,
-            chips = ChipGenerator.forStory(snapshot.state, card),
-        )
+        job?.cancel()
+        engine.cancel()
+        mutex.withLock {
+            val snapshot = store.loadStory(storyId) ?: return
+            val card = store.listCompanions().firstOrNull { it.id == snapshot.state.companionId }
+                ?: SeedCatalog.companion(snapshot.state.companionId)
+                ?: SeedCatalog.companions.first()
+            val sheet = store.loadCharacter() ?: DefaultCharacter.sheet()
+            _state.value = ChronicleState(
+                story = snapshot.state,
+                sheet = sheet,
+                card = card,
+                messages = snapshot.messages,
+                chips = ChipGenerator.forStory(snapshot.state, card),
+            )
+        }
     }
 
     fun send(text: String) {
@@ -79,16 +83,16 @@ class ChronicleController(
         if (input.isEmpty() || current.streaming || startStory == null || startSheet == null || card == null) return
         if (startSheet.hp <= 0) return
 
-        val turn = current.messages.count { it.role == MessageRole.YOU } + 1
+        val turn = (current.messages.maxOfOrNull { it.turn } ?: 0) + 1
         val history = current.messages
         var messages = history + ChatMessage(turn = turn, role = MessageRole.YOU, text = input)
         _state.update { it.copy(messages = messages, streaming = true, streamingText = "", error = null) }
 
         job = scope.launch {
             mutex.withLock {
+                val storyId = startStory.id
                 var story = startStory
                 var sheet = startSheet
-                var progressed = false
                 var appliedDelta: Bond? = null
                 val wasCompleted = story.status == StoryStatus.COMPLETED
 
@@ -96,7 +100,6 @@ class ChronicleController(
                 if (resolved is TurnResult.Progress) {
                     story = resolved.state
                     sheet = resolved.sheet
-                    progressed = true
                     messages = messages + resolved.scene
                     _state.update { it.copy(story = story, sheet = sheet, messages = messages) }
                 }
@@ -144,6 +147,7 @@ class ChronicleController(
                         }
                         replyText = buffer.toString().ifBlank { null }
                     } catch (cancelled: CancellationException) {
+                        if (_state.value.story?.id != storyId) throw cancelled
                         val partial = buffer.toString()
                         if (partial.isNotBlank()) {
                             messages = messages + ChatMessage(
@@ -164,6 +168,7 @@ class ChronicleController(
                     }
                 }
 
+                if (_state.value.story?.id != storyId) return@withLock
                 if (replyText != null) {
                     messages = messages + ChatMessage(
                         turn = turn,
@@ -183,9 +188,7 @@ class ChronicleController(
                         stats = stats,
                     )
                 }
-                store.saveStory(StorySnapshot(story, messages))
-                store.saveSnapshot(story.id, turn, story)
-                if (progressed) store.saveCharacter(sheet)
+                store.saveTurn(StorySnapshot(story, messages), sheet, turn)
             }
         }
     }

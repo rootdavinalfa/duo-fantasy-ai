@@ -123,9 +123,14 @@ object CompanionCardCodec {
 }
 
 object PngCardCodec {
+    private const val MAX_INPUT_BYTES = 16 * 1024 * 1024
+
     @OptIn(ExperimentalEncodingApi::class)
     fun read(bytes: ByteArray): Result<CompanionCard> {
-        val text = PngTextChunk.read(bytes, "chara")
+        if (bytes.size > MAX_INPUT_BYTES) {
+            return Result.failure(IllegalArgumentException("PNG is larger than 16 MiB."))
+        }
+        val text = runCatching { PngTextChunk.read(bytes, "chara") }.getOrNull()
             ?: return Result.failure(IllegalArgumentException("PNG has no chara metadata."))
         val decoded = try {
             Base64.Default.decode(text.trim())

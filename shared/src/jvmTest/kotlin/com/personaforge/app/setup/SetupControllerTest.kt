@@ -1,6 +1,7 @@
 package com.personaforge.app.setup
 
 import com.personaforge.app.InMemoryGameStore
+import com.personaforge.core.setup.SetupStep
 import com.personaforge.core.setup.SetupWizard
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -24,5 +25,6 @@ class SetupControllerTest {
         assertEquals("lyra", store.stories["s1"]?.state?.companionId)
         assertEquals("s1", store.setting("active.story"))
         assertNotNull(store.companions["lyra"])
+        assertEquals(SetupStep.STORY, wizard.state.step)
     }
 }

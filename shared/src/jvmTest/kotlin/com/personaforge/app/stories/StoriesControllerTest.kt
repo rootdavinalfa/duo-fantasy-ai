@@ -29,6 +29,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class StoriesControllerTest {
     @Test
@@ -61,6 +62,23 @@ class StoriesControllerTest {
         advanceUntilIdle()
         c.load()
         assertEquals(BOND_A, c.state.value.snapshots["s1"]!!.state.bond)
+    }
+
+    @Test
+    fun load_restores_the_saved_active_story() = runTest {
+        val c = controller(twoStories = true)
+        c.switchTo("s2")
+        advanceUntilIdle()
+        c.load()
+        assertEquals("s2", c.state.value.activeStoryId)
+    }
+
+    @Test
+    fun load_sees_stories_saved_after_app_start() = runTest {
+        val c = controller()
+        store.saveStory(StorySnapshot(state("s3", "wood", BOND_B), emptyList()))
+        c.load()
+        assertTrue(c.state.value.stories.any { it.id == "s3" })
     }
 
     private fun TestScope.controller(

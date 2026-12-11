@@ -16,6 +16,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,10 +42,14 @@ fun EngineScreen(
     onLoad: () -> Unit,
     onUnload: () -> Unit,
     onImportLegacy: (suspend (String) -> com.personaforge.app.legacy.ImportReport)? = null,
+    onInspectLegacy: (suspend (String) -> com.personaforge.app.legacy.ImportReport)? = null,
 ) {
     val picker = com.personaforge.app.platform.rememberDocumentPicker()
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     var legacySummary by remember { mutableStateOf<String?>(null) }
+    var pendingImport by remember {
+        mutableStateOf<Pair<String, com.personaforge.app.legacy.ImportReport>?>(null)
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -87,12 +92,10 @@ fun EngineScreen(
                                 }.getOrNull()
                             }
                             ?: file.bytes.decodeToString()
-                        val report = onImportLegacy(text)
-                        legacySummary = buildString {
-                            append("Imported ${report.stories.size} stories, ${report.companions.size} companions")
-                            append(if (report.character != null) ", character ${report.character.name}" else "")
-                            append(".")
-                            if (report.warnings.isNotEmpty()) append(" ${report.warnings.joinToString(" ")}")
+                        if (onInspectLegacy != null) {
+                            pendingImport = text to onInspectLegacy(text)
+                        } else {
+                            legacySummary = importSummary(onImportLegacy(text))
                         }
                     }
                 },
@@ -177,6 +180,40 @@ fun EngineScreen(
             )
         }
     }
+
+    pendingImport?.let { (json, preview) ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { pendingImport = null },
+            title = { Text("Import prototype save?") },
+            text = {
+                Text(
+                    "${preview.stories.size} stories, ${preview.companions.size} companions, " +
+                        "character ${preview.character?.name ?: "none"}. " +
+                        (preview.warnings.joinToString(" ") ),
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        pendingImport = null
+                        if (onImportLegacy != null) {
+                            scope.launch { legacySummary = importSummary(onImportLegacy(json)) }
+                        }
+                    },
+                ) { Text("Import") }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingImport = null }) { Text("Cancel") }
+            },
+        )
+    }
+}
+
+private fun importSummary(report: com.personaforge.app.legacy.ImportReport): String = buildString {
+    append("Imported ${report.stories.size} stories, ${report.companions.size} companions")
+    append(if (report.character != null) ", character ${report.character.name}" else "")
+    append(".")
+    if (report.warnings.isNotEmpty()) append(" ${report.warnings.joinToString(" ")}")
 }
 
 @Composable

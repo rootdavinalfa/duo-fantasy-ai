@@ -286,6 +286,7 @@ interface GameStore {
     suspend fun listStories(): List<StorySummary>
     suspend fun loadStory(id: String): StorySnapshot?
     suspend fun saveStory(snapshot: StorySnapshot)
+    suspend fun saveTurn(snapshot: StorySnapshot, sheet: CharacterSheet, turn: Int)
     suspend fun deleteStory(id: String)
     suspend fun saveSnapshot(storyId: String, turn: Int, state: StoryState)
     suspend fun loadSnapshot(storyId: String, turn: Int): StoryState?

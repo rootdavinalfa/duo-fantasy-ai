@@ -52,6 +52,18 @@ class SqlGameStoreTest {
     }
 
     @Test
+    fun save_turn_commits_story_messages_snapshot_and_sheet_together() = runBlocking {
+        val store = store()
+        val snapshot = StorySnapshot(state(), listOf(turn(1), turn(2)))
+        val sheet = sheet().copy(xp = 15, gold = 25)
+        store.saveTurn(snapshot, sheet, 1)
+
+        assertEquals(2, store.loadStory("s1")!!.messages.size)
+        assertEquals(sheet, store.loadCharacter())
+        assertEquals(snapshot.state, store.loadSnapshot("s1", 1))
+    }
+
+    @Test
     fun character_and_companion_round_trip() = runBlocking {
         val store = store()
         store.saveCharacter(sheet())

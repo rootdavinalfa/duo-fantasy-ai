@@ -20,7 +20,7 @@ internal object PngTextChunk {
         var offset = signature.size
         while (offset + 12 <= png.size) {
             val length = readInt(png, offset)
-            if (length < 0 || offset + 12 + length > png.size) return null
+            if (length < 0 || offset.toLong() + 12L + length.toLong() > png.size.toLong()) return null
             val type = png.decodeToString(offset + 4, offset + 8)
             if (type == "tEXt") {
                 val data = png.copyOfRange(offset + 8, offset + 8 + length)

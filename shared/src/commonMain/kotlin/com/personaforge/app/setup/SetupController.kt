@@ -56,6 +56,8 @@ class SetupController(
                 store.saveCompanion(ready.companion)
                 store.saveStory(StorySnapshot(story, emptyList()))
                 store.saveSetting("active.story", id)
+                wizard.reset()
+                sync()
                 SetupStartResult.Started(id)
             }
         }

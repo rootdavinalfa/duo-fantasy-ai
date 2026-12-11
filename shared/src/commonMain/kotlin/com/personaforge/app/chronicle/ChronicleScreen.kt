@@ -39,9 +39,11 @@ fun ChronicleScreen(
     onSend: (String) -> Unit,
     onStop: () -> Unit,
     onOpenCharacter: () -> Unit = {},
+    onLongRest: () -> Unit = {},
 ) {
     var input by remember { mutableStateOf("") }
     val listState = rememberLazyListState()
+    val downed = state.sheet?.hp?.let { it <= 0 } == true
 
     LaunchedEffect(state.messages.size) {
         if (state.messages.isNotEmpty()) listState.animateScrollToItem(state.messages.lastIndex)
@@ -88,40 +90,45 @@ fun ChronicleScreen(
             Text(state.error, color = AppColors.negative)
         }
 
-        if (state.chips.isNotEmpty()) {
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                state.chips.forEach { chip ->
-                    SuggestionChip(onClick = { onSend(chip) }, label = { Text(chip) })
+        if (downed) {
+            Text("Downed — take a long rest to continue.", color = AppColors.negative)
+            Button(onClick = onLongRest) { Text("Long rest") }
+        } else {
+            if (state.chips.isNotEmpty()) {
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    state.chips.forEach { chip ->
+                        SuggestionChip(onClick = { onSend(chip) }, label = { Text(chip) })
+                    }
                 }
             }
-        }
 
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.Bottom,
-        ) {
-            OutlinedTextField(
-                value = input,
-                onValueChange = { input = it },
-                modifier = Modifier.weight(1f),
-                placeholder = { Text("*What do you do?*") },
-                singleLine = false,
-            )
-            if (state.streaming) {
-                Button(onClick = onStop) { Text("Stop") }
-            } else {
-                Button(
-                    onClick = {
-                        val text = input.trim()
-                        if (text.isNotEmpty()) {
-                            onSend(text)
-                            input = ""
-                        }
-                    },
-                ) { Text("Send") }
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.Bottom,
+            ) {
+                OutlinedTextField(
+                    value = input,
+                    onValueChange = { input = it },
+                    modifier = Modifier.weight(1f),
+                    placeholder = { Text("*What do you do?*") },
+                    singleLine = false,
+                )
+                if (state.streaming) {
+                    Button(onClick = onStop) { Text("Stop") }
+                } else {
+                    Button(
+                        onClick = {
+                            val text = input.trim()
+                            if (text.isNotEmpty()) {
+                                onSend(text)
+                                input = ""
+                            }
+                        },
+                    ) { Text("Send") }
+                }
             }
         }
 

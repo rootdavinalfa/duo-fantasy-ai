@@ -178,6 +178,10 @@ class SetupWizard(
         )
     }
 
+    fun reset() {
+        state = SetupState()
+    }
+
     fun start(): SetupResult {
         if (state.step != SetupStep.BEGIN) {
             return SetupResult.Invalid(listOf("Finish the story, character and companion steps first."))

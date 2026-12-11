@@ -23,9 +23,11 @@ import com.personaforge.core.story.StoryState
 import com.personaforge.core.story.StoryStatus
 import com.personaforge.core.story.Storyboard
 import com.personaforge.core.story.StoryboardSource
+import com.personaforge.core.story.StoryboardValidator
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -42,46 +44,63 @@ object LegacySaveImporter {
     private const val MAX_VERSION = 4
     private val json = Json { ignoreUnknownKeys = true }
 
+    fun inspect(text: String): ImportReport = parseSave(text).toReport()
+
     suspend fun import(text: String, store: GameStore): ImportReport {
+        val parsed = parseSave(text)
+        if (parsed.character != null) {
+            store.saveCharacter(parsed.character)
+            parsed.companions.forEach { store.saveCompanion(it) }
+            parsed.stories.forEach { store.saveStory(it) }
+            parsed.activeStoryId?.let { store.saveSetting("active.story", it) }
+        }
+        return parsed.toReport()
+    }
+
+    private data class ParsedSave(
+        val character: CharacterSheet?,
+        val companions: List<CompanionCard>,
+        val stories: List<StorySnapshot>,
+        val activeStoryId: String?,
+        val warnings: List<String>,
+    ) {
+        fun toReport() = ImportReport(character, companions, stories.map { it.state }, warnings)
+    }
+
+    private fun parseSave(text: String): ParsedSave {
         val data = try {
             json.parseToJsonElement(text) as? JsonObject
         } catch (error: SerializationException) {
             null
-        } ?: return ImportReport(null, emptyList(), emptyList(), listOf("That file is not a JSON object."))
+        } ?: return emptyReport("That file is not a JSON object.")
 
         val version = data.int("version") ?: 1
         if (version > MAX_VERSION) {
-            return ImportReport(
-                null,
-                emptyList(),
-                emptyList(),
-                listOf("Save version $version is newer than this app supports."),
-            )
+            return emptyReport("Save version $version is newer than this app supports.")
         }
 
         val warnings = mutableListOf<String>()
         val character = parseCharacter(data["character"] as? JsonObject, warnings)
-        store.saveCharacter(character)
-
         val companions = if (version >= 3) parseCompanions(data["companions"], warnings) else emptyList()
-        companions.forEach { store.saveCompanion(it) }
-
         val stories = if (version >= 3) {
-            importStories(data, companions, store, warnings)
+            parseStories(data, companions, warnings)
         } else {
-            importLegacyChats(data, store, warnings)
+            parseLegacyChats(data, warnings)
         }
         val active = data.text("activeStoryId").ifBlank {
             SeedCatalog.templates.firstOrNull { it.companionId == data.text("personaId") }?.id
-                ?: stories.firstOrNull()?.id.orEmpty()
-        }
-        if (active.isNotBlank()) store.saveSetting("active.story", active)
-
-        return ImportReport(character, companions, stories, warnings)
+                ?: stories.firstOrNull()?.state?.id.orEmpty()
+        }.takeIf { id -> stories.any { it.state.id == id } }
+        return ParsedSave(character, companions, stories, active, warnings)
     }
+
+    private fun emptyReport(message: String) = ParsedSave(null, emptyList(), emptyList(), null, listOf(message))
 
     private fun parseCharacter(raw: JsonObject?, warnings: MutableList<String>): CharacterSheet {
         val preset = ClassPresets.byId(raw?.text("classId") ?: "fighter")
+        if (raw != null && raw.text("classId").isNotBlank() && raw.text("classId") != preset.id) {
+            warnings += "Unknown class '${raw.text("classId")}'; used ${preset.id}."
+        }
         val abilities = preset.abilities.mapValues { (ability, fallback) ->
             raw?.ability(ability)?.coerceIn(3, 18) ?: fallback
         }
@@ -106,44 +125,35 @@ object LegacySaveImporter {
             inventory = inventory,
         )
         val maxHp = CharacterRules().maxHp(base, ClassPresets.all)
-        val hp = (raw?.int("hp") ?: maxHp).coerceIn(0, maxHp)
-        if (raw != null && raw.text("classId").isNotBlank() && raw.text("classId") != preset.id) {
-            warnings += "Unknown class '${raw.text("classId")}'; used ${preset.id}."
-        }
-        return base.copy(hp = hp)
+        return base.copy(hp = (raw?.int("hp") ?: maxHp).coerceIn(0, maxHp))
     }
 
-    private fun parseCompanions(raw: kotlinx.serialization.json.JsonElement?, warnings: MutableList<String>): List<CompanionCard> {
+    private fun parseCompanions(raw: JsonElement?, warnings: MutableList<String>): List<CompanionCard> {
         val nodes = raw as? JsonArray ?: return emptyList()
         return nodes.mapNotNull { node ->
             val source = node as? JsonObject ?: return@mapNotNull null
-            CompanionCardCodec.decode(source.toString()) {
-                source.text("id").ifBlank { "custom-legacy-${source.text("name").hashCode()}" }
-            }.getOrElse {
+            val id = source.text("id")
+            val factoryId = if (id.matches(Regex("^custom-[a-z0-9-]{3,}$"))) {
+                id
+            } else {
+                "custom-legacy-${source.text("name").hashCode().toUInt().toString(16)}"
+            }
+            CompanionCardCodec.decode(source.toString()) { factoryId }.getOrElse {
                 warnings += "Skipped a companion card that could not be read."
                 null
             }
         }
     }
 
-    private suspend fun importStories(
-        data: JsonObject,
-        imported: List<CompanionCard>,
-        store: GameStore,
-        warnings: MutableList<String>,
-    ): List<StoryState> {
+    private fun parseStories(data: JsonObject, imported: List<CompanionCard>, warnings: MutableList<String>): List<StorySnapshot> {
         val nodes = data["stories"] as? JsonArray ?: return emptyList()
-        val saved = mutableListOf<StoryState>()
-        nodes.forEach { node ->
-            val raw = node as? JsonObject ?: return@forEach
-            val state = parseStory(raw, imported, warnings) ?: return@forEach
-            store.saveStory(StorySnapshot(state, parseChat(raw["chat"])))
-            saved += state
+        return nodes.mapNotNull { node ->
+            val raw = node as? JsonObject ?: return@mapNotNull null
+            parseStory(raw, imported, warnings)
         }
-        return saved
     }
 
-    private fun parseStory(raw: JsonObject, imported: List<CompanionCard>, warnings: MutableList<String>): StoryState? {
+    private fun parseStory(raw: JsonObject, imported: List<CompanionCard>, warnings: MutableList<String>): StorySnapshot? {
         val companion = resolveCompanion(raw.text("companionId"), imported, warnings)
         val keyItems = (raw["keyItems"] as? JsonArray)
             ?.mapNotNull { it as? JsonObject }
@@ -155,21 +165,26 @@ object LegacySaveImporter {
             warnings += "Skipped '${raw.text("title")}' because it has no playable quests."
             return null
         }
-        val quests = parsed.map { it.quest }
+        val start = raw.text("startLocation").ifBlank { parsed.first().quest.findLocation }
+        val board = Storyboard(
+            title = raw.text("title").ifBlank { "Imported story" },
+            premise = raw.text("premise"),
+            goal = raw.text("goal"),
+            setting = raw.text("setting").ifBlank { "vault" },
+            quests = parsed.map { it.quest },
+        )
+        val errors = StoryboardValidator.validate(board)
+        if (errors.isNotEmpty()) {
+            warnings += "Skipped '${board.title}': ${errors.first().message}"
+            return null
+        }
         val acquired = keyItems.values.filter { it.bool("acquired") }.map { it.text("id") }.toSet()
-        val start = raw.text("startLocation").ifBlank { quests.first().findLocation }
         val meters = raw["meters"] as? JsonObject
-        return StoryState(
-            id = raw.text("id").ifBlank { "story-imported-${raw.text("title").hashCode()}" },
-            board = Storyboard(
-                title = raw.text("title").ifBlank { "Imported story" },
-                premise = raw.text("premise"),
-                goal = raw.text("goal"),
-                setting = raw.text("setting").ifBlank { "vault" },
-                quests = quests,
-            ),
+        val state = StoryState(
+            id = raw.text("id").ifBlank { "story-imported-${board.title.hashCode()}" },
+            board = board,
             companionId = companion.id,
-            questIndex = (raw.int("questIndex") ?: 0).coerceIn(0, quests.size),
+            questIndex = (raw.int("questIndex") ?: 0).coerceIn(0, board.quests.size),
             questStatuses = parsed.map { it.status },
             steps = parsed.map { it.step },
             acquiredKeyItems = acquired,
@@ -189,6 +204,7 @@ object LegacySaveImporter {
             summaryThroughTurn = 0,
             source = StoryboardSource.IMPORTED,
         )
+        return StorySnapshot(state, parseChat(raw["chat"]))
     }
 
     private data class ParsedQuest(val quest: Quest, val status: QuestStatus, val step: QuestStep)
@@ -238,13 +254,13 @@ object LegacySaveImporter {
         )
     }
 
-    private suspend fun importLegacyChats(data: JsonObject, store: GameStore, warnings: MutableList<String>): List<StoryState> {
+    private fun parseLegacyChats(data: JsonObject, warnings: MutableList<String>): List<StorySnapshot> {
         val chats = data["chats"] as? JsonObject ?: return emptyList()
         val meters = data["meters"] as? JsonObject
         val activeCompanionId = data.text("personaId")
         val activeTemplate = SeedCatalog.templates.firstOrNull { it.companionId == activeCompanionId }
             ?: SeedCatalog.templates.first()
-        val saved = mutableListOf<StoryState>()
+        val saved = mutableListOf<StorySnapshot>()
 
         SeedCatalog.templates.forEach { template ->
             val chat = parseChat(chats[template.companionId])
@@ -266,8 +282,12 @@ object LegacySaveImporter {
                 )
             } ?: companion.startingBond
             val state = created.copy(bond = bond)
-            store.saveStory(StorySnapshot(state, chat))
-            saved += state
+            val errors = StoryboardValidator.validate(state.board)
+            if (errors.isNotEmpty()) {
+                warnings += "Skipped '${template.title}': ${errors.first().message}"
+                return@forEach
+            }
+            saved += StorySnapshot(state, chat)
         }
         return saved
     }
@@ -280,20 +300,20 @@ object LegacySaveImporter {
                 SeedCatalog.companions.first()
             }
 
-    private fun parseChat(raw: kotlinx.serialization.json.JsonElement?): List<ChatMessage> {
+    private fun parseChat(raw: JsonElement?): List<ChatMessage> {
         val nodes = raw as? JsonArray ?: return emptyList()
-        return nodes.mapNotNull { node ->
-            val turn = node as? JsonObject ?: return@mapNotNull null
+        return nodes.mapIndexedNotNull { index, node ->
+            val turn = node as? JsonObject ?: return@mapIndexedNotNull null
             val text = turn.text("text")
-            if (text.isBlank()) return@mapNotNull null
+            if (text.isBlank()) return@mapIndexedNotNull null
             val role = when (turn.text("who")) {
                 "you" -> MessageRole.YOU
                 "them" -> MessageRole.THEM
                 "scene" -> MessageRole.SCENE
-                else -> return@mapNotNull null
+                else -> return@mapIndexedNotNull null
             }
             ChatMessage(
-                turn = turn.int("turn") ?: 0,
+                turn = index,
                 role = role,
                 text = text,
                 meta = if (role == MessageRole.SCENE) {

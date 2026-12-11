@@ -78,8 +78,15 @@ class CharacterController(
         scope.launch { store.saveCharacter(_state.value.sheet) }
     }
 
+    suspend fun saveNow() {
+        saveJob?.cancel()
+        store.saveCharacter(_state.value.sheet)
+    }
+
     private fun update(sheet: CharacterSheet) {
-        _state.value = derive(sheet)
+        val maxHp = rules.maxHp(sheet, ClassPresets.all)
+        val clamped = sheet.copy(hp = sheet.hp.coerceIn(0, maxHp))
+        _state.value = derive(clamped)
         saveJob?.cancel()
         saveJob = scope.launch {
             delay(SAVE_DEBOUNCE_MS)

@@ -92,11 +92,28 @@ fun App(
         val stack = remember { ScreenStack() }
         val current = stack.current
 
-        LaunchedEffect(current) { models = deps.modelManager.discover() }
+        LaunchedEffect(current) {
+            models = deps.modelManager.discover()
+            when (current) {
+                Screen.Character -> character.load()
+                Screen.Stories -> stories.load()
+                else -> Unit
+            }
+        }
         LaunchedEffect(deps) {
-            deps.gameStore.listStories().firstOrNull()?.let { chronicle.load(it.id) }
+            val active = deps.gameStore.setting("active.story")
+                ?.takeIf { deps.gameStore.loadStory(it) != null }
+            val id = active ?: deps.gameStore.listStories().firstOrNull()?.id
+            id?.let { chronicle.load(it) }
             character.load()
             stories.load()
+        }
+
+        val reloadChronicle = {
+            deps.scope.launch {
+                character.saveNow()
+                chronicle.state.value.story?.id?.let { id -> chronicle.load(id) }
+            }
         }
 
         val campaign = chronicleState.story?.let { story ->
@@ -114,7 +131,10 @@ fun App(
             current = current,
             onNavigate = stack::push,
             onNewCampaign = { stack.push(Screen.Setup) },
-            onBack = { stack.pop() },
+            onBack = {
+                if (current == Screen.Character) reloadChronicle()
+                stack.pop()
+            },
         ) { screen ->
             when (screen) {
                 Screen.Chronicle -> ChronicleScreen(
@@ -122,6 +142,7 @@ fun App(
                     onSend = chronicle::send,
                     onStop = chronicle::stop,
                     onOpenCharacter = { stack.push(Screen.Character) },
+                    onLongRest = chronicle::longRest,
                 )
                 Screen.Engine -> EngineScreen(
                     state = engineState,
@@ -153,15 +174,22 @@ fun App(
                         deps.scope.launch {
                             stories.load()
                             character.load()
-                            deps.gameStore.listStories().firstOrNull()?.let { chronicle.load(it.id) }
+                            val active = deps.gameStore.setting("active.story")
+                                ?: deps.gameStore.listStories().firstOrNull()?.id
+                            active?.let { chronicle.load(it) }
                         }
                         report
                     },
+                    onInspectLegacy = { json -> LegacySaveImporter.inspect(json) },
                 )
                 Screen.Setup -> SetupScreen(
                     controller = setup,
                     onStarted = { storyId ->
-                        deps.scope.launch { chronicle.load(storyId) }
+                        deps.scope.launch {
+                            chronicle.load(storyId)
+                            stories.load()
+                            character.load()
+                        }
                         stack.reset()
                     },
                     onCancel = { stack.pop() },
@@ -193,7 +221,10 @@ fun App(
                     onAbility = character::setAbility,
                     onUseItem = character::useItem,
                     onLongRest = character::longRest,
-                    onBack = { stack.pop() },
+                    onBack = {
+                        reloadChronicle()
+                        stack.pop()
+                    },
                 )
             }
         }

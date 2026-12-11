@@ -89,6 +89,29 @@ class SqlGameStore(
         }
     }
 
+    override suspend fun saveTurn(snapshot: StorySnapshot, sheet: CharacterSheet, turn: Int) {
+        val timestamp = now()
+        val state = StoryCodec.encode(snapshot.state)
+        val status = snapshot.state.status.name
+        db.transaction {
+            db.gameQueries.insertStory(snapshot.state.id, state, status, timestamp, timestamp)
+            db.gameQueries.updateStory(state, status, timestamp, snapshot.state.id)
+            db.gameQueries.deleteMessages(snapshot.state.id)
+            snapshot.messages.forEach { message ->
+                db.gameQueries.insertMessage(
+                    snapshot.state.id,
+                    message.turn.toLong(),
+                    message.role.name,
+                    message.text,
+                    StoryCodec.encodeMeta(message.meta),
+                    timestamp,
+                )
+            }
+            db.gameQueries.saveSnapshot(snapshot.state.id, turn.toLong(), state)
+            db.gameQueries.saveCharacter(StoryCodec.encodeSheet(sheet), timestamp)
+        }
+    }
+
     override suspend fun deleteStory(id: String) {
         db.transaction {
             db.gameQueries.deleteMessages(id)

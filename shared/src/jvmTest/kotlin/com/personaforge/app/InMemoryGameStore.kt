@@ -20,6 +20,7 @@ class InMemoryGameStore(
 
     var saves = 0
     var savedCharacters = 0
+    var saveTurns = 0
 
     override suspend fun loadCharacter(): CharacterSheet? = character
 
@@ -55,6 +56,13 @@ class InMemoryGameStore(
     override suspend fun saveStory(snapshot: StorySnapshot) {
         stories[snapshot.state.id] = snapshot
         saves += 1
+    }
+
+    override suspend fun saveTurn(snapshot: StorySnapshot, sheet: CharacterSheet, turn: Int) {
+        stories[snapshot.state.id] = snapshot
+        character = sheet
+        snapshots[snapshot.state.id to turn] = snapshot.state
+        saveTurns += 1
     }
 
     override suspend fun deleteStory(id: String) {

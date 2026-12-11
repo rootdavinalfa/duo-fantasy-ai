@@ -19,6 +19,7 @@ import com.personaforge.core.story.StoryState
 import com.personaforge.core.story.StorySummary
 import com.personaforge.core.story.Storyboard
 import com.personaforge.core.story.StoryboardSource
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -40,7 +41,7 @@ class ChronicleControllerTest {
         val s = c.state.value
         assertEquals(listOf(MessageRole.YOU, MessageRole.SCENE, MessageRole.THEM), s.messages.map { it.role })
         assertEquals("The lower vault", s.story!!.location)
-        assertEquals(1, store.saves)
+        assertEquals(1, store.saveTurns)
         assertTrue(prompts.single().context.contains("[Scene: The lower vault"))
     }
 
@@ -51,7 +52,7 @@ class ChronicleControllerTest {
         c.send("Hello")
         advanceUntilIdle()
         assertEquals(card().voice.guarded, c.state.value.messages.last().text)
-        assertEquals(1, store.saves)
+        assertEquals(1, store.saveTurns)
     }
 
     @Test
@@ -63,16 +64,49 @@ class ChronicleControllerTest {
         assertEquals(Bond(100, 40, 10), c.state.value.story!!.bond)
     }
 
+    @Test
+    fun downed_character_rests_then_retries() = runTest {
+        val c = controller(hp = 0)
+        c.load("s1")
+        c.send("Hello")
+        advanceUntilIdle()
+        assertEquals(emptyList(), c.state.value.messages)
+
+        c.longRest()
+        advanceUntilIdle()
+        assertTrue(c.state.value.sheet!!.hp > 0)
+        c.send("Hello")
+        advanceUntilIdle()
+        assertEquals(listOf(MessageRole.YOU, MessageRole.THEM), c.state.value.messages.map { it.role })
+    }
+
+    @Test
+    fun loading_another_story_abandons_the_in_flight_reply() = runTest {
+        val c = controller(twoStories = true, slowEngine = true)
+        c.load("s1")
+        c.send("Hello")
+        c.load("s2")
+        advanceUntilIdle()
+        assertEquals("s2", c.state.value.story!!.id)
+        assertEquals(emptyList(), c.state.value.messages)
+    }
+
     private fun TestScope.controller(
         dice: Int = 20,
         engineReady: Boolean = true,
         bond: Bond = Bond(40, 35, 20),
+        hp: Int = 10,
+        twoStories: Boolean = false,
+        slowEngine: Boolean = false,
     ): ChronicleController {
-        val initial = state(bond)
-        store = FakeStore(initial, card(), sheet())
+        store = FakeStore(
+            stories = if (twoStories) listOf(state("s1", bond), state("s2", Bond(55, 50, 20), setting = "keep")) else listOf(state("s1", bond)),
+            companion = card(),
+            character = sheet(hp),
+        )
         prompts = mutableListOf()
         return ChronicleController(
-            engine = FakeEngine(ready = engineReady, prompts = prompts),
+            engine = FakeEngine(ready = engineReady, prompts = prompts, delayMs = if (slowEngine) 100 else 0),
             store = store,
             scope = this,
             storyDirector = com.personaforge.core.story.StoryDirector(
@@ -81,11 +115,11 @@ class ChronicleControllerTest {
         )
     }
 
-    private fun state(bond: Bond): StoryState {
-        val pack = SeedCatalog.pack("vault")!!
-        val board = Storyboard("The Gilded Archive", "premise", "goal", "vault", pack.quests)
+    private fun state(id: String, bond: Bond, setting: String = "vault"): StoryState {
+        val pack = SeedCatalog.pack(setting)!!
+        val board = Storyboard("Story $id", "premise", "goal", setting, pack.quests)
         return StoryFactory.create(
-            id = "s1",
+            id = id,
             board = board,
             companion = card(),
             source = StoryboardSource.PREBUILT,
@@ -95,7 +129,7 @@ class ChronicleControllerTest {
 
     private fun card(): CompanionCard = SeedCatalog.companion("lyra")!!
 
-    private fun sheet() = CharacterSheet(
+    private fun sheet(hp: Int = 10) = CharacterSheet(
         name = "Rowan Vale",
         classId = "fighter",
         race = "Human",
@@ -110,7 +144,7 @@ class ChronicleControllerTest {
         ),
         xp = 0,
         gold = 0,
-        hp = 10,
+        hp = hp,
         inventory = emptyList(),
     )
 
@@ -121,6 +155,7 @@ class ChronicleControllerTest {
 private class FakeEngine(
     ready: Boolean,
     private val prompts: MutableList<PromptPayload>,
+    private val delayMs: Long = 0,
 ) : InferenceEngine {
     private val _status = MutableStateFlow<EngineStatus>(
         if (ready) EngineStatus.Ready("test") else EngineStatus.NotLoaded,
@@ -131,6 +166,7 @@ private class FakeEngine(
 
     override fun generate(prompt: PromptPayload, params: GenerationParams): Flow<GenerationEvent> = flow {
         prompts += prompt
+        if (delayMs > 0) delay(delayMs)
         emit(GenerationEvent.Delta("A reply."))
         emit(GenerationEvent.Done(tokens = 2, elapsedMs = 5))
     }
@@ -147,11 +183,12 @@ private class FakeEngine(
 }
 
 private class FakeStore(
-    private val initial: StoryState,
+    stories: List<StoryState>,
     private val companion: CompanionCard,
     private var character: CharacterSheet,
 ) : GameStore {
-    var saves = 0
+    private val saved = stories.associateBy { it.id }.toMutableMap()
+    var saveTurns = 0
 
     override suspend fun loadCharacter(): CharacterSheet = character
 
@@ -167,10 +204,19 @@ private class FakeStore(
 
     override suspend fun listStories(): List<StorySummary> = emptyList()
 
-    override suspend fun loadStory(id: String): StorySnapshot = StorySnapshot(initial, emptyList())
+    override suspend fun loadStory(id: String): StorySnapshot {
+        val state = saved[id] ?: error("missing story $id")
+        return StorySnapshot(state, emptyList())
+    }
 
     override suspend fun saveStory(snapshot: StorySnapshot) {
-        saves += 1
+        saved[snapshot.state.id] = snapshot.state
+    }
+
+    override suspend fun saveTurn(snapshot: StorySnapshot, sheet: CharacterSheet, turn: Int) {
+        saved[snapshot.state.id] = snapshot.state
+        character = sheet
+        saveTurns += 1
     }
 
     override suspend fun deleteStory(id: String) = Unit
