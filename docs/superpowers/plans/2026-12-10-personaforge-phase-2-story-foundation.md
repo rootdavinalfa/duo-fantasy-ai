@@ -45,7 +45,7 @@
 - Consumes: `Ability`, `ClassPreset`, `CharacterSheet`, `InventoryItem` from master.
 - Produces: `ClassPresets.all`, `byId(id)`; `CharacterRules` with `abilityMod`, `levelFor`, `proficiencyFor`, `maxHp`, `armorClass`, `speed`, `useConsumable`, `longRest`, `isDowned`; `Items.heal(id)`, `Items.isConsumable(id)`.
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 ```kotlin
 @Test fun derived_stats_match_the_prototype() {
@@ -67,21 +67,21 @@
 }
 ```
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `./gradlew :core:jvmTest --tests "com.personaforge.core.character.CharacterRulesTest"`
 Expected: FAIL.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 Port `data.js:424-485` (six presets, kits, sigils, saves, skills) and `app.js:254-279` (formulas). `maxHp = max(1, hitDie + CON mod + 5*(level-1))`; `AC = armorBase + min(DEX mod, dexCap)`; `level = 1 + xp/10`; `prof = 2 + (level-1)/4`; `speed = 30` for every class (the prototype did not model speed; the PRD requires a value). Consumables: potion 7, rations 3, poultice 5, holy water 4, blessed water 6. Long rest sets HP to max (free, as the prototype does). `isDowned = hp <= 0`. HP never exceeds max in any mutation.
 
-- [ ] **Step 4: Verify pass**
+- [x] **Step 4: Verify pass**
 
 Run: `./gradlew :core:jvmTest --tests "com.personaforge.core.character.CharacterRulesTest"`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add core/src
