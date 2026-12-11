@@ -120,3 +120,5 @@ tools/license-issuer  JVM-only, never shipped
 2. Write the result, device/model, TTFT/tok-s, and any deviations to `docs/superpowers/notes/YYYY-MM-DD-phase-N-gate.md`.
 3. Update the master phase table only if a phase's scope or status changed; do not silently spread new work into later phases.
 4. Leave the plan checkboxes as the audit trail. Do not delete completed tasks.
+5. Merge the finished phase branch into `main` with a merge commit (`git merge --no-ff`), then run the phase tests on the merged tree.
+6. Remove the finished phase worktree and its branch, and create a fresh worktree for the next phase. Never carry one phase's worktree into the next phase.
