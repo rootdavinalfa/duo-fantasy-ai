@@ -1,12 +1,36 @@
 package com.personaforge.core.prompt
 
+import com.personaforge.core.character.CharacterRules
+import com.personaforge.core.character.CharacterSheet
+import com.personaforge.core.character.ClassPresets
 import com.personaforge.core.chat.ChatMessage
 import com.personaforge.core.chat.MessageRole
 import com.personaforge.core.companion.CompanionCard
 import com.personaforge.core.companion.Pronouns
 import com.personaforge.core.inference.PromptPayload
+import com.personaforge.core.story.StoryState
 
 class PromptBuilder {
+    fun chat(card: CompanionCard, sheet: CharacterSheet, state: StoryState, history: List<ChatMessage>, input: String): PromptPayload {
+        val base = chat(card, history, input)
+        val preset = ClassPresets.byId(sheet.classId)
+        val rules = CharacterRules()
+        val header = "[Scene: ${state.location} | Outfit: ${card.outfit} | Mood: ${card.mood} | " +
+            "Affection: ${state.bond.affection}/100 | Trust: ${state.bond.trust}/100 | Tension: ${state.bond.tension}/100]"
+        val sheetLine = "${sheet.name} · ${preset.name} · level ${rules.levelFor(sheet.xp)} · " +
+            "HP ${sheet.hp}/${rules.maxHp(sheet, ClassPresets.all)} · AC ${rules.armorClass(sheet, ClassPresets.all)} · " +
+            "XP ${sheet.xp} · Gold ${sheet.gold}"
+        return base.copy(
+            context = buildString {
+                appendLine(header)
+                appendLine("<sheet>")
+                appendLine(sheetLine)
+                appendLine("</sheet>")
+                append(base.context)
+            },
+        )
+    }
+
     fun chat(card: CompanionCard, history: List<ChatMessage>, input: String): PromptPayload {
         val system = "You are ${card.name}, ${card.archetype}. Stay in character. " +
             "Reply with 2–5 sentences of prose and dialogue. " +

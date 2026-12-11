@@ -556,6 +556,113 @@ git commit -m "docs: add store compliance and attributions"
 
 ---
 
+### Task 4.10: Prototype UI Parity Pass
+
+**Files:**
+- Create: `docs/superpowers/notes/2026-12-11-ui-parity.md`
+- Create: `shared/src/commonMain/composeResources/font/alegreya_400.ttf`
+- Create: `shared/src/commonMain/composeResources/font/alegreya_400_italic.ttf`
+- Create: `shared/src/commonMain/composeResources/font/inter_variable.ttf`
+- Create: `shared/src/commonMain/composeResources/files/font-licenses.txt`
+- Modify: `shared/src/commonMain/kotlin/com/personaforge/app/about/LicensesScreen.kt`
+- Modify: `shared/src/commonMain/kotlin/com/personaforge/app/App.kt`
+- Modify: `shared/src/commonMain/kotlin/com/personaforge/app/ui/AppShell.kt`
+- Modify: `shared/src/commonMain/kotlin/com/personaforge/app/ui/Theme.kt`
+- Modify: `shared/src/commonMain/kotlin/com/personaforge/app/chronicle/ChronicleScreen.kt`
+- Modify: `shared/src/commonMain/kotlin/com/personaforge/app/chronicle/SceneRail.kt`
+- Modify: `shared/src/commonMain/kotlin/com/personaforge/app/setup/SetupScreen.kt`
+- Modify: `shared/src/commonMain/kotlin/com/personaforge/app/character/CharacterScreen.kt`
+- Modify: `shared/src/commonMain/kotlin/com/personaforge/app/stories/StoriesScreen.kt`
+- Modify: `shared/src/commonMain/kotlin/com/personaforge/app/companions/CompanionsScreen.kt`
+- Modify: `shared/src/commonMain/kotlin/com/personaforge/app/companions/CompanionDialog.kt`
+- Modify: `shared/src/commonMain/kotlin/com/personaforge/app/engine/EngineScreen.kt`
+- Modify: `shared/src/commonMain/kotlin/com/personaforge/app/onboarding/OnboardingScreen.kt`
+- Test: `shared/src/jvmTest/kotlin/com/personaforge/app/ui/UiParitySmokeTest.kt`
+
+**Interfaces:**
+- Consumes: existing screens and controllers. `AppShell` gains `onOpenCharacter: () -> Unit` and its campaign block calls it.
+- Produces: no domain API; test tags `campaign-block`, `chronicle-hud`, `companion-grid`.
+
+- [ ] **Step 1: Write failing structural tests**
+
+```kotlin
+@Test fun campaign_block_opens_the_character_sheet() = runComposeUiTest {
+    var opened = false
+    setContent {
+        AppShell(
+            config = AppConfig(Flavor.DIRECT),
+            campaign = ShellCampaign("The Gilded Archive", "Lyra Duskmere", 0, 3),
+            current = Screen.Chronicle,
+            onNavigate = {},
+            onNewCampaign = {},
+            onBack = {},
+            onOpenCharacter = { opened = true },
+        ) { }
+    }
+    onNodeWithTag("campaign-block").performClick()
+    assertTrue(opened)
+}
+
+@Test fun chronicle_exposes_its_layout_tag() = runComposeUiTest {
+    setContent {
+        AppTheme {
+            ChronicleScreen(state = fakeState(), onSend = {}, onStop = {})
+        }
+    }
+    onNodeWithTag("chronicle-hud").assertExists()
+}
+```
+
+`fakeState()` is private in `ChronicleSmokeTest`; build the same fixture locally in `UiParitySmokeTest`. `App.kt` must pass `onOpenCharacter = { stack.push(Screen.Character) }`; the existing Chronicle header shortcut keeps working.
+
+- [ ] **Step 2: Run to verify failure**
+
+Run: `./gradlew :shared:jvmTest --tests "com.personaforge.app.ui.UiParitySmokeTest"`
+Expected: FAIL (no `onOpenCharacter`, no test tags).
+
+- [ ] **Step 3: Implement the parity pass**
+
+Read `styles.css` `:root` and `index.html` section order; this is the visual reference. Apply it at both breakpoints:
+
+- Shell: 210 dp sidebar, 1230 dp max content, campaign block clickable to the Sheet, Play/Configure sections exactly as the prototype; phone header plus five-item bottom bar; no horizontal scroll at 412 dp.
+- Chronicle: sigil/name, scene header, bond HUD, HP/AC, message bubbles, 2 chips, composer, waiting status, auto-scroll. Tag the header card `chronicle-hud`.
+- Setup: four-step progression, story source cards, character class strip, companion choice grid, review block in prototype order and spacing.
+- Sheet: class strip, six ability steppers in a two-column grid, derived stats, gold, pack, long rest.
+- Stories: active summary, quest checklist with key-item descriptions, completion/free-play copy, catalog rows.
+- Companions: grid (two columns desktop, one phone), dialog hierarchy, creator form grouped like the prototype. Tag the grid `companion-grid`.
+- Engine and onboarding: card grouping, control order, slider labels and typography scale from `styles.css`.
+- Theme: keep the existing color tokens; align spacing scale (4/8/12/16/20/24), card radius 20, pill radius, serif titles and sans body.
+- Fonts: convert the repository’s OFL `assets/fonts/alegreya-400.woff2`, `alegreya-400-italic.woff2` and `inter-var.woff2` to TTF Compose resources:
+
+```bash
+python3 -m fontTools.ttLib.woff2 decompress assets/fonts/alegreya-400.woff2 -o shared/src/commonMain/composeResources/font/alegreya_400.ttf
+python3 -m fontTools.ttLib.woff2 decompress assets/fonts/alegreya-400-italic.woff2 -o shared/src/commonMain/composeResources/font/alegreya_400_italic.ttf
+python3 -m fontTools.ttLib.woff2 decompress assets/fonts/inter-var.woff2 -o shared/src/commonMain/composeResources/font/inter_variable.ttf
+```
+
+Wire them in `AppTheme` (`FontFamily(Font(Res.font.alegreya_400))` for titles, Inter for body); add the OFL notices to `font-licenses.txt` and render that file in `LicensesScreen`. Keep system-font fallbacks.
+
+Write `docs/superpowers/notes/2026-12-11-ui-parity.md` with a table of every screen × `1440×900` and `412×915`: pass/fail, notes, and the screenshot filename kept outside git. Record every intentional deviation from the prototype.
+
+- [ ] **Step 4: Verify pass**
+
+Run: `./gradlew :shared:jvmTest --tests "com.personaforge.app.ui.UiParitySmokeTest"`
+Expected: PASS.
+
+Run: `./gradlew :core:jvmTest :shared:jvmTest`
+Expected: PASS (no regressions).
+
+Run: `./gradlew :desktopApp:run`; resize to 1440×900 and 412×915 and fill the checklist. No screen may clip, overflow horizontally, or lose its primary action at either size.
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add shared/src docs/superpowers/notes
+git commit -m "feat: polish the UI to the prototype"
+```
+
+---
+
 ## Release Handoff
 
-After Task 4.9, the four phase gates are green. Remaining work is operational: merchant-of-record landing page, Paddle/crypto checkout, Play Console review, desktop code signing, and the deferred iOS target. Re-run the master's Global Constraints and Phase 4 Review Focus before every release.
+After Task 4.10, the four phase gates are green. Remaining work is operational: merchant-of-record landing page, Paddle/crypto checkout, Play Console review, desktop code signing, and the deferred iOS target. Re-run the master's Global Constraints and Phase 4 Review Focus before every release.

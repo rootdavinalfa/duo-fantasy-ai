@@ -1,0 +1,43 @@
+CREATE TABLE character_sheet (
+  id TEXT NOT NULL PRIMARY KEY,
+  json TEXT NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+
+CREATE TABLE companion (
+  id TEXT NOT NULL PRIMARY KEY,
+  json TEXT NOT NULL,
+  custom INTEGER NOT NULL,
+  rating TEXT NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+
+CREATE TABLE story (
+  id TEXT NOT NULL PRIMARY KEY,
+  json TEXT NOT NULL,
+  status TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+
+CREATE TABLE message (
+  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  story_id TEXT NOT NULL,
+  turn_index INTEGER NOT NULL,
+  role TEXT NOT NULL,
+  text TEXT NOT NULL,
+  meta_json TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+
+CREATE TABLE story_snapshot (
+  story_id TEXT NOT NULL,
+  turn_index INTEGER NOT NULL,
+  state_json TEXT NOT NULL,
+  PRIMARY KEY (story_id, turn_index)
+);
+
+CREATE TABLE lorebook (
+  id TEXT NOT NULL PRIMARY KEY,
+  json TEXT NOT NULL
+);

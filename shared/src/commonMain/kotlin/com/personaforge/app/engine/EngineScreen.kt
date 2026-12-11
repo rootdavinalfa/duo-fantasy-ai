@@ -13,25 +13,43 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.personaforge.app.model.InstalledModel
 import com.personaforge.app.ui.AppColors
+import kotlinx.coroutines.launch
+import okio.Path.Companion.toPath
 import kotlin.math.roundToInt
 
 @Composable
 fun EngineScreen(
     state: EngineUiState,
     models: List<InstalledModel>,
+    modelsDir: String,
     onSelectPreset: (String) -> Unit,
     onUpdateParams: (temperature: Float?, minP: Float?, topP: Float?, repeatPenalty: Float?, contextLength: Int?, gpuLayers: Int?) -> Unit,
     onSelectModel: (InstalledModel) -> Unit,
+    onChangeModelsDir: (String) -> Unit,
     onLoad: () -> Unit,
     onUnload: () -> Unit,
+    onImportLegacy: (suspend (String) -> com.personaforge.app.legacy.ImportReport)? = null,
+    onInspectLegacy: (suspend (String) -> com.personaforge.app.legacy.ImportReport)? = null,
 ) {
+    val picker = com.personaforge.app.platform.rememberDocumentPicker()
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var legacySummary by remember { mutableStateOf<String?>(null) }
+    var pendingImport by remember {
+        mutableStateOf<Pair<String, com.personaforge.app.legacy.ImportReport>?>(null)
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -47,6 +65,43 @@ fun EngineScreen(
             OutlinedButton(onClick = { onSelectModel(model) }, modifier = Modifier.fillMaxWidth()) {
                 Text("${model.spec.name} · ${model.spec.quant}")
             }
+        }
+
+        var folder by remember(modelsDir) { mutableStateOf(modelsDir) }
+        OutlinedTextField(
+            value = folder,
+            onValueChange = { folder = it },
+            label = { Text("Model folder") },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+        )
+        OutlinedButton(
+            onClick = { onChangeModelsDir(folder.trim()) },
+            modifier = Modifier.fillMaxWidth(),
+        ) { Text("Apply folder") }
+
+        if (onImportLegacy != null) {
+            OutlinedButton(
+                onClick = {
+                    scope.launch {
+                        val file = picker.pick() ?: return@launch
+                        val text = file.sourcePath
+                            ?.let { path ->
+                                runCatching {
+                                    okio.FileSystem.SYSTEM.read(path.toPath()) { readUtf8() }
+                                }.getOrNull()
+                            }
+                            ?: file.bytes.decodeToString()
+                        if (onInspectLegacy != null) {
+                            pendingImport = text to onInspectLegacy(text)
+                        } else {
+                            legacySummary = importSummary(onImportLegacy(text))
+                        }
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text("Import prototype save") }
+            if (legacySummary != null) Text(legacySummary!!, color = AppColors.muted)
         }
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -125,6 +180,40 @@ fun EngineScreen(
             )
         }
     }
+
+    pendingImport?.let { (json, preview) ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { pendingImport = null },
+            title = { Text("Import prototype save?") },
+            text = {
+                Text(
+                    "${preview.stories.size} stories, ${preview.companions.size} companions, " +
+                        "character ${preview.character?.name ?: "none"}. " +
+                        (preview.warnings.joinToString(" ") ),
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        pendingImport = null
+                        if (onImportLegacy != null) {
+                            scope.launch { legacySummary = importSummary(onImportLegacy(json)) }
+                        }
+                    },
+                ) { Text("Import") }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingImport = null }) { Text("Cancel") }
+            },
+        )
+    }
+}
+
+private fun importSummary(report: com.personaforge.app.legacy.ImportReport): String = buildString {
+    append("Imported ${report.stories.size} stories, ${report.companions.size} companions")
+    append(if (report.character != null) ", character ${report.character.name}" else "")
+    append(".")
+    if (report.warnings.isNotEmpty()) append(" ${report.warnings.joinToString(" ")}")
 }
 
 @Composable

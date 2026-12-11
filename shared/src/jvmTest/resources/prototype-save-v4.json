@@ -1,0 +1,338 @@
+{
+  "version": 4,
+  "presetId": "balanced",
+  "lastPreset": "balanced",
+  "values": {},
+  "character": {
+    "name": "Rowan Vale",
+    "classId": "wizard",
+    "race": "Human",
+    "background": "Sage",
+    "xp": 23,
+    "gold": 40,
+    "abilities": {
+      "STR": 8,
+      "DEX": 13,
+      "CON": 12,
+      "INT": 16,
+      "WIS": 12,
+      "CHA": 10
+    },
+    "inventory": [
+      {
+        "id": "potion",
+        "qty": 2
+      }
+    ],
+    "hp": 8
+  },
+  "companions": [
+    {
+      "id": "custom-wren-ash",
+      "custom": true,
+      "name": "Wren Ash",
+      "pronouns": "they/them",
+      "archetype": "Lantern keeper",
+      "sigil": "sun",
+      "scenario": "They keep the last lit lantern on the road and have stopped expecting company.",
+      "location": "The lantern road",
+      "outfit": "Road clothes",
+      "mood": "Quiet",
+      "affection": 40,
+      "trust": 35,
+      "tension": 20,
+      "voice": {
+        "welcome": "The lantern lifts.",
+        "guarded": "The dark is patient.",
+        "open": "I am glad the road chose you."
+      }
+    }
+  ],
+  "stories": [
+    {
+      "id": "gilded-archive",
+      "templateId": "gilded-archive",
+      "title": "The Gilded Archive",
+      "premise": "A sealed vault, a stolen ledger, and a name that opens doors.",
+      "goal": "Open the Archive's heart and escape with the ledger.",
+      "setting": "vault",
+      "companionId": "lyra",
+      "prebuilt": true,
+      "opening": "home",
+      "createdAt": 1764900000000,
+      "updatedAt": 1765000000000,
+      "quests": [
+        {
+          "id": "sealed-door",
+          "title": "The Sealed Door",
+          "description": "Find the Moonstone Seal in the lower vault. Use it at the astral door.",
+          "findLocation": "The lower vault",
+          "keyItemId": "moonstone_seal",
+          "useLocation": "The astral door",
+          "ability": "INT",
+          "dc": 13,
+          "damage": 4,
+          "reward": {
+            "xp": 2,
+            "gold": 6
+          },
+          "findSuccess": "The moonstone wakes in your palm. The lower vault gives up its seal.",
+          "findFail": "The ward flares and throws you back. The seal stays hidden in the dark.",
+          "useSuccess": "The astral door drinks the moonlight and opens. Beyond it, the archive's heart waits.",
+          "status": "complete",
+          "step": "done"
+        },
+        {
+          "id": "archivist-office",
+          "title": "The Archivist's Office",
+          "description": "Find the Archivist's Signet in the archivist's office. Use it at the warded cabinet.",
+          "findLocation": "The archivist's office",
+          "keyItemId": "archivist_signet",
+          "useLocation": "The warded cabinet",
+          "ability": "CHA",
+          "dc": 12,
+          "damage": 3,
+          "reward": {
+            "xp": 2,
+            "gold": 8
+          },
+          "findSuccess": "The drawer gives up the signet. It is still warm.",
+          "findFail": "A trap of old paper and cold wax snaps shut. You lose the thread.",
+          "useSuccess": "The warded cabinet opens. The ledger is exactly where the dead man said it would be.",
+          "status": "complete",
+          "step": "done"
+        },
+        {
+          "id": "gilded-ledger",
+          "title": "The Gilded Ledger",
+          "description": "Take the Gilded Ledger from the sealed cabinet. Use it at the moonlit roof to escape.",
+          "findLocation": "The sealed cabinet",
+          "keyItemId": "gilded_ledger",
+          "useLocation": "The moonlit roof",
+          "ability": "DEX",
+          "dc": 14,
+          "damage": 5,
+          "reward": {
+            "xp": 3,
+            "gold": 12
+          },
+          "findSuccess": "The ledger comes free. The archive groans as if it knows.",
+          "findFail": "The cabinet's needle catches your glove. The ledger stays behind.",
+          "useSuccess": "You step onto the roof with the ledger under your arm. The whole city is a page waiting to be read.",
+          "status": "complete",
+          "step": "done"
+        }
+      ],
+      "keyItems": [
+        {
+          "id": "moonstone_seal",
+          "name": "Moonstone Seal",
+          "location": "The lower vault",
+          "description": "A pale disc that answers starlight.",
+          "acquired": true
+        },
+        {
+          "id": "archivist_signet",
+          "name": "Archivist's Signet",
+          "location": "The archivist's office",
+          "description": "A ring worn smooth by a dead man's hand.",
+          "acquired": true
+        },
+        {
+          "id": "gilded_ledger",
+          "name": "The Gilded Ledger",
+          "location": "The sealed cabinet",
+          "description": "Every debt in the city, written in one hand.",
+          "acquired": true
+        }
+      ],
+      "questIndex": 3,
+      "location": "The moonlit roof",
+      "startLocation": "The lower vault",
+      "chat": [
+        {
+          "who": "scene",
+          "title": "The golden archive",
+          "check": "",
+          "effects": "Location: The archive",
+          "text": "The archive opens before you."
+        },
+        {
+          "who": "them",
+          "turn": 1,
+          "text": "The vault remembers us both."
+        },
+        {
+          "who": "you",
+          "turn": 2,
+          "text": "Then let it remember what we came for."
+        },
+        {
+          "who": "scene",
+          "title": "The Sealed Door",
+          "check": "INT check · success",
+          "effects": "Key item: Moonstone Seal",
+          "text": "The moonstone wakes in your palm."
+        },
+        {
+          "who": "them",
+          "turn": 3,
+          "text": "Careful. The door has a temper."
+        },
+        {
+          "who": "you",
+          "turn": 4,
+          "text": "So do I."
+        }
+      ],
+      "meters": {
+        "affection": 62,
+        "trust": 55,
+        "tension": 18
+      },
+      "status": "completed",
+      "completedAt": 1765000000000,
+      "lastReply": null,
+      "flags": {
+        "completed": "true"
+      }
+    },
+    {
+      "id": "hollowwood-crossing",
+      "templateId": "hollowwood-crossing",
+      "title": "The Hollowwood Crossing",
+      "premise": "The forest has been following you since noon.",
+      "goal": "Wake the keeper of the Sunken Shrine.",
+      "setting": "wood",
+      "companionId": "fen",
+      "prebuilt": true,
+      "opening": "home",
+      "createdAt": 1764900000000,
+      "updatedAt": 1765000000000,
+      "quests": [
+        {
+          "id": "root-bridge",
+          "title": "The Root Bridge",
+          "description": "Find the Silver Arrow at the root bridge. Use it at the hollow oak to mark the safe path.",
+          "findLocation": "The root bridge",
+          "keyItemId": "silver_arrow",
+          "useLocation": "The hollow oak",
+          "ability": "DEX",
+          "dc": 13,
+          "damage": 4,
+          "reward": {
+            "xp": 2,
+            "gold": 3
+          },
+          "findSuccess": "The arrow is caught in the roots, still humming.",
+          "findFail": "The bridge shifts. You lose the arrow and a strip of cloak to the dark below.",
+          "useSuccess": "You drive the arrow into the oak. The roots settle, and a path opens.",
+          "status": "complete",
+          "step": "done"
+        },
+        {
+          "id": "shrine-key",
+          "title": "The Shrine Key",
+          "description": "Find the Shrine Key in the sunken shrine. Use it at the shrine door.",
+          "findLocation": "The sunken shrine",
+          "keyItemId": "shrine_key",
+          "useLocation": "The shrine door",
+          "ability": "WIS",
+          "dc": 13,
+          "damage": 4,
+          "reward": {
+            "xp": 2,
+            "gold": 5
+          },
+          "findSuccess": "The key is under the water, bright as a fish.",
+          "findFail": "The shrine water is colder than it looks. You come up empty.",
+          "useSuccess": "The shrine door opens. The forest holds its breath.",
+          "status": "active",
+          "step": "find"
+        },
+        {
+          "id": "keepers-bell",
+          "title": "The Keeper's Bell",
+          "description": "Find the Keeper's Bell in the hollow oak. Use it at the shrine altar to wake the keeper.",
+          "findLocation": "The hollow oak",
+          "keyItemId": "keeper_bell",
+          "useLocation": "The shrine altar",
+          "ability": "WIS",
+          "dc": 14,
+          "damage": 5,
+          "reward": {
+            "xp": 3,
+            "gold": 8
+          },
+          "findSuccess": "The bell is inside the oak, warm and waiting.",
+          "findFail": "The oak's heart is closed to you. The bell stays silent.",
+          "useSuccess": "One clear note rolls through the Hollowwood. The keeper wakes.",
+          "status": "pending",
+          "step": "find"
+        }
+      ],
+      "keyItems": [
+        {
+          "id": "silver_arrow",
+          "name": "Silver Arrow",
+          "location": "The root bridge",
+          "description": "An arrow that hums when the wind changes.",
+          "acquired": true
+        },
+        {
+          "id": "shrine_key",
+          "name": "Shrine Key",
+          "location": "The sunken shrine",
+          "description": "A key of bone and green glass.",
+          "acquired": false
+        },
+        {
+          "id": "keeper_bell",
+          "name": "Keeper's Bell",
+          "location": "The hollow oak",
+          "description": "A bell that rings only once a season.",
+          "acquired": false
+        }
+      ],
+      "questIndex": 1,
+      "location": "The sunken shrine",
+      "startLocation": "The root bridge",
+      "chat": [
+        {
+          "who": "scene",
+          "title": "The Hollowwood Crossing",
+          "check": "",
+          "effects": "Location: The root bridge",
+          "text": "The forest closes behind you."
+        },
+        {
+          "who": "them",
+          "turn": 1,
+          "text": "Do not look at the trees for too long."
+        },
+        {
+          "who": "you",
+          "turn": 2,
+          "text": "They are already looking at me."
+        },
+        {
+          "who": "scene",
+          "title": "The Root Bridge",
+          "check": "",
+          "effects": "Tension +2",
+          "text": "A branch snaps somewhere north."
+        }
+      ],
+      "meters": {
+        "affection": 48,
+        "trust": 40,
+        "tension": 30
+      },
+      "status": "active",
+      "completedAt": null,
+      "lastReply": null,
+      "flags": {}
+    }
+  ],
+  "activeStoryId": "gilded-archive"
+}

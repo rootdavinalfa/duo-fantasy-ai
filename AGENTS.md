@@ -88,7 +88,7 @@ tools/license-issuer  JVM-only, never shipped
 - Frozen contract names (do not rename without updating every plan, caller, and test): `InferenceEngine`, `GenerationParams`, `ModelSpec`, `PromptPayload`, `GameStore`, `StoryState`, `Storyboard`, `ChatMessage`, `TurnResult`, `EntitlementProvider`, `TierRules`, `ProFeature`.
 - The LLM writes prose and storyboard JSON only. Kotlin owns checks, rewards, meters, gating, completion, and persistence. Never parse game state out of narration.
 - All `LlamaBridge` calls run on one confined dispatcher (`Dispatchers.Default.limitedParallelism(1)`) behind a mutex. One generation at a time.
-- All state-changing story writes go through one `GameStore.saveStory` transaction. A crash must leave the previous turn intact, never a half-turn.
+- All state-changing story writes go through one `GameStore.saveTurn` transaction, including the sheet. A crash must leave the previous turn intact, never a half-turn.
 - Imported cards, storyboards, catalogs, and saves are untrusted input. Enforce size caps and schema validation at the boundary.
 - Use `@Serializable` models and versioned SQLDelight migrations. Never rewrite an applied migration; add a new one.
 - Comments explain why, not what. Do not add a comment that restates the code.

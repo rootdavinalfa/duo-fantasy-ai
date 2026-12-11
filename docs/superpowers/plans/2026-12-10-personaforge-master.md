@@ -286,6 +286,7 @@ interface GameStore {
     suspend fun listStories(): List<StorySummary>
     suspend fun loadStory(id: String): StorySnapshot?
     suspend fun saveStory(snapshot: StorySnapshot)
+    suspend fun saveTurn(snapshot: StorySnapshot, sheet: CharacterSheet, turn: Int)
     suspend fun deleteStory(id: String)
     suspend fun saveSnapshot(storyId: String, turn: Int, state: StoryState)
     suspend fun loadSnapshot(storyId: String, turn: Int): StoryState?
@@ -321,7 +322,7 @@ expect class PlatformContext
 | 1 Engine | 12 | Android + Desktop app streams a downloaded GGUF on GPU, BYOM works, models/presets persist, installers build | phase-1 |
 | 2 Story foundation | 14 | Full setup wizard, sheet, companions, six campaigns, deterministic checks/completion, per-story saves, prototype v4 import | phase-2 |
 | 3 Story LLM + memory | 10 | LLM storyboards with validation/fallback, rolling summary, lorebooks, regenerate/rewind/branch, LAN desktop inference | phase-3 |
-| 4 Flavors + billing | 9 | Playstore/direct builds with real content gating, safety/report, age gate, RevenueCat purchases, offline license, release CI | phase-4 |
+| 4 Flavors + billing | 10 | Playstore/direct builds with real content gating, safety/report, age gate, RevenueCat purchases, offline license, release CI, prototype UI parity | phase-4 |
 
 Gates are cumulative. Do not start Phase 2 before Phase 1's gate passes on a real Android device and desktop.
 
@@ -358,6 +359,7 @@ Gates are cumulative. Do not start Phase 2 before Phase 1's gate passes on a rea
 - Play Billing sandbox purchase unlocks Pro and survives reinstall; refund relocks after refresh.
 - Tampered/wrong-SKU license rejected; valid lifetime key unlocks desktop offline.
 - Safety report JSON contains no message text; age gate blocks until accepted.
+- The UI parity checklist is filled at desktop (1440×900) and phone (412×915) widths: every screen matches the prototype’s hierarchy, spacing and type scale.
 
 Manual stores steps (Play Console, RevenueCat dashboard, Paddle, Apple) are listed at the end of Phase 4 and are not automatable.
 
