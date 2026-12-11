@@ -221,7 +221,7 @@ git commit -m "feat: import and export companion cards as JSON and PNG"
 - Consumes: `Storyboard`, `Quest`, `KeyItem`, `Ability`, `Reward`.
 - Produces: `StoryboardJson.decode(json): Result<Storyboard>`, `.encode(board): String`; `StoryboardValidator.validate(board): List<ValidationError>`; `ValidationError(code, message)`; `StoryboardSchema.json: String`.
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 ```kotlin
 @Test fun rejects_five_quests_and_blank_goal() {
@@ -243,21 +243,21 @@ git commit -m "feat: import and export companion cards as JSON and PNG"
 }
 ```
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `./gradlew :core:jvmTest --tests "com.personaforge.core.story.StoryboardValidatorTest"`
 Expected: FAIL.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 Decode the PRD §3.7 fields; `keyItem` is a string, `keyItemDescription` fills the item; the item location is `findLocation`; `id` is a slug of the title/index when absent. Reject non-object input, >4 quests, blank title/premise/goal, missing find/use location, blank key item, duplicate quest ids, duplicate key-item names, invalid ability, DC outside `6..24`, damage `<0`, reward xp `<1`/gold `<0`. `StoryboardSchema.json` is the JSON Schema for Phase 3's `generateJson`: object with required title/premise/goal/setting/quests, quests `minItems:1, maxItems:4`, required quest fields, ability enum, dc 6..24.
 
-- [ ] **Step 4: Verify pass**
+- [x] **Step 4: Verify pass**
 
 Run: `./gradlew :core:jvmTest --tests "com.personaforge.core.story.StoryboardValidatorTest"`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add core/src
