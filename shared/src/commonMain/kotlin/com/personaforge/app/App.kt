@@ -22,6 +22,7 @@ import com.personaforge.core.companion.CompanionCard
 import com.personaforge.core.companion.CompanionVoice
 import com.personaforge.core.companion.ContentRating
 import com.personaforge.core.companion.Pronouns
+import okio.Path.Companion.toPath
 
 private enum class AppScreen { ONBOARDING, CHAT, ENGINE }
 
@@ -65,6 +66,7 @@ fun App(
             AppScreen.ENGINE -> EngineScreen(
                 state = engineState,
                 models = models,
+                modelsDir = deps.modelManager.modelsDir.toString(),
                 onSelectPreset = engine::selectPreset,
                 onUpdateParams = { temperature, minP, topP, repeat, context, gpu ->
                     engine.updateParams(
@@ -77,6 +79,13 @@ fun App(
                     )
                 },
                 onSelectModel = { engine.selectModel(it.spec) },
+                onChangeModelsDir = { folder ->
+                    runCatching {
+                        val path = folder.toPath()
+                        deps.modelManager.setModelsDir(path)
+                        deps.settings.put("models.dir", path.toString())
+                    }
+                },
                 onLoad = engine::load,
                 onUnload = engine::unload,
             )

@@ -13,9 +13,14 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.personaforge.app.model.InstalledModel
@@ -26,9 +31,11 @@ import kotlin.math.roundToInt
 fun EngineScreen(
     state: EngineUiState,
     models: List<InstalledModel>,
+    modelsDir: String,
     onSelectPreset: (String) -> Unit,
     onUpdateParams: (temperature: Float?, minP: Float?, topP: Float?, repeatPenalty: Float?, contextLength: Int?, gpuLayers: Int?) -> Unit,
     onSelectModel: (InstalledModel) -> Unit,
+    onChangeModelsDir: (String) -> Unit,
     onLoad: () -> Unit,
     onUnload: () -> Unit,
 ) {
@@ -48,6 +55,19 @@ fun EngineScreen(
                 Text("${model.spec.name} · ${model.spec.quant}")
             }
         }
+
+        var folder by remember(modelsDir) { mutableStateOf(modelsDir) }
+        OutlinedTextField(
+            value = folder,
+            onValueChange = { folder = it },
+            label = { Text("Model folder") },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+        )
+        OutlinedButton(
+            onClick = { onChangeModelsDir(folder.trim()) },
+            modifier = Modifier.fillMaxWidth(),
+        ) { Text("Apply folder") }
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = onLoad) { Text("Load") }

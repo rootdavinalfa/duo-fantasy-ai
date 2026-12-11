@@ -37,6 +37,16 @@ class ModelManagerTest {
         assertEquals(listOf("test-model"), manager.installed().map { it.spec.id })
     }
 
+    @Test
+    fun installs_into_changed_models_dir() = runBlocking {
+        val manager = manager(freeBytes = { 10_000_000 })
+        val target = Files.createTempDirectory("personaforge-models").toOkioPath()
+        manager.setModelsDir(target)
+        val result = manager.install(spec(size = 8, sha = goodSha("abcdefgh")))
+        assertTrue(result is InstallResult.Installed)
+        assertTrue(FileSystem.SYSTEM.exists(target / "model.gguf"))
+    }
+
     private fun manager(freeBytes: () -> Long): ModelManager {
         val dir = Files.createTempDirectory("personaforge-manager").toOkioPath()
         val engine = MockEngine {

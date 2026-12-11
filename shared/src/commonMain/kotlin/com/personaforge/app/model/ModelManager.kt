@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import okio.FileSystem
+import okio.Path
 
 sealed interface InstallResult {
     data class Installed(val model: InstalledModel) : InstallResult
@@ -27,6 +28,15 @@ class ModelManager(
 ) {
     private val jobs = MutableStateFlow<Map<String, Job>>(emptyMap())
     private val states = MutableStateFlow<Map<String, MutableStateFlow<DownloadState>>>(emptyMap())
+    private var currentModelsDir: Path = dirs.models
+
+    val modelsDir: Path
+        get() = currentModelsDir
+
+    fun setModelsDir(path: Path) {
+        fileSystem.createDirectories(path)
+        currentModelsDir = path
+    }
 
     fun state(id: String): StateFlow<DownloadState> = stateFlow(id)
 
@@ -70,7 +80,7 @@ class ModelManager(
     private suspend fun performInstall(spec: ModelSpec): InstallResult {
         val state = stateFlow(spec.id)
         state.value = DownloadState.Running(0, spec.sizeBytes)
-        val result = downloader.download(spec, dirs.models) { downloaded, total ->
+        val result = downloader.download(spec, currentModelsDir) { downloaded, total ->
             state.value = DownloadState.Running(downloaded, total)
         }
         return result.fold(
