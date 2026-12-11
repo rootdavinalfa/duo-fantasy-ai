@@ -162,7 +162,7 @@ git commit -m "build: scaffold KMP modules for Android and desktop"
 - Consumes: nothing.
 - Produces: `recommendTier(Int): ModelTier`; `GenerationParams`; `InferenceEngine`, `EngineStatus`, `GenerationEvent`, `LoadResult`, `PromptPayload`; `SamplerPresets.all`, `SamplerPresets.byId`, `SamplerPreset`.
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 ```kotlin
 @Test fun tier_boundaries() {
@@ -187,12 +187,12 @@ git commit -m "build: scaffold KMP modules for Android and desktop"
 }
 ```
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `./gradlew :core:jvmTest --tests "com.personaforge.core.model.ModelTierTest"`
 Expected: FAIL with unresolved `ModelTier`/`recommendTier`.
 
-- [ ] **Step 3: Implement the contracts**
+- [x] **Step 3: Implement the contracts**
 
 `recommendTier`: `gb < 6 -> LITE; gb < 12 -> STANDARD; else PRO`. Clamp negative input to `LITE` and coerce `0..64` at the platform boundary.
 
@@ -202,12 +202,12 @@ Expected: FAIL with unresolved `ModelTier`/`recommendTier`.
 
 `InferenceEngine` follows the master's Shared Contracts exactly. `PromptPayload` is `(system, context, user)`.
 
-- [ ] **Step 4: Verify pass**
+- [x] **Step 4: Verify pass**
 
 Run: `./gradlew :core:jvmTest`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add core/src
