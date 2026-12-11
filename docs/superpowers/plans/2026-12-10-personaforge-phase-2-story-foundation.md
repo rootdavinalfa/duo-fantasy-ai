@@ -409,7 +409,7 @@ git commit -m "feat(core): add deterministic story director"
 - Consumes: `Bond`, `BondTier`, `Intent`, `ReplyTone`, `CompanionCard`, `StoryState`.
 - Produces: `CompanionDirector.tier`, `.intent`, `.delta`, `.tone`, `.anchor`; `ChipGenerator.forStory(state, card): List<String>`.
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 ```kotlin
 @Test fun intent_rules_match_the_prototype() {
@@ -434,23 +434,23 @@ git commit -m "feat(core): add deterministic story director"
 }
 ```
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `./gradlew :core:jvmTest --tests "com.personaforge.core.companion.CompanionDirectorTest"`
 Expected: FAIL.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 Port `app.js:194-245` exactly: regex order intimate → guard → aid → probe → neutral; tier from affection; scoring with `tier*1.2`, `affection/60`, `tension/60`, trust gates, intent bonuses, and `-1.6` for repeating the last tone; guard wins ties. `delta` per `intentDelta` with `tier >= 2` for intimate. `anchor` returns `voice.guarded` or `voice.open`.
 
 `ChipGenerator` ports `storyChips`: if completed, 3 free-play chips; else the current quest produces `*Travel to <find/use>*` or `*Search <find> for <item>*` / `*Use <item> at <use>*`, plus `*Ask <shortName> about <quest title>*`. Use the card's `name` first token for short name. Return 2 chips (PRD allows 2–3).
 
-- [ ] **Step 4: Verify pass**
+- [x] **Step 4: Verify pass**
 
 Run: `./gradlew :core:jvmTest --tests "com.personaforge.core.companion.*" --tests "com.personaforge.core.story.ChipGeneratorTest"`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add core/src
