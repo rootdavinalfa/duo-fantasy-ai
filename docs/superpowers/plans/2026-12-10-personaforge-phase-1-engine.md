@@ -48,7 +48,7 @@
 - Consumes: nothing.
 - Produces: modules `:core`, `:shared`, `:androidApp`, `:desktopApp`; `App(AppConfig, PlatformContext)` placeholder; version catalog accessors used by all later tasks.
 
-- [ ] **Step 1: Bootstrap the wrapper and SDK 37**
+- [x] **Step 1: Bootstrap the wrapper and SDK 37**
 
 ```bash
 export JAVA_HOME=/Library/Java/JavaVirtualMachines/amazon-corretto-17.jdk/Contents/Home
@@ -62,7 +62,7 @@ yes | "$HOME/Library/Android/sdk/cmdline-tools/latest/bin/sdkmanager" --channel=
 
 Add `local.properties` with `sdk.dir=/Users/davinalfarizkypb/Library/Android/sdk`; add it to `.gitignore`. `.gitignore` must also contain `.gradle/`, `build/`, `local.properties`, `.idea/`, `*.iml`, `.DS_Store`, and `captures/` so the Llamatik source checkout in `build/llamatik-src` never gets committed.
 
-- [ ] **Step 2: Write the version catalog and settings**
+- [x] **Step 2: Write the version catalog and settings**
 
 `gradle/libs.versions.toml`:
 
@@ -113,7 +113,7 @@ androidx-work-runtime = { module = "androidx.work:work-runtime", version.ref = "
 
 `settings.gradle.kts` includes the four modules, sets `rootProject.name = "personaforge"`, and applies the foojay toolchain resolver `org.gradle.toolchains.foojay-resolver-convention` version `1.0.0`.
 
-- [ ] **Step 3: Write module build files**
+- [x] **Step 3: Write module build files**
 
 `:core` — `kotlinMultiplatform` + `androidKmpLibrary` + `kotlinSerialization`; `kotlin { android { namespace = "com.personaforge.core"; compileSdk = 37; minSdk = 26; compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }; jvm(); jvmToolchain(21) }`; common deps coroutines + serialization; commonTest `kotlin("test")` + coroutines-test.
 
@@ -123,7 +123,7 @@ androidx-work-runtime = { module = "androidx.work:work-runtime", version.ref = "
 
 `:desktopApp` — `kotlinJvm` + `composeMultiplatform` + `composeCompiler`; `jvmToolchain(21)`; depends on `project(":shared")`; `compose.desktop.application { mainClass = "com.personaforge.desktop.MainKt" }`.
 
-- [ ] **Step 4: Write the smoke test and entries**
+- [x] **Step 4: Write the smoke test and entries**
 
 ```kotlin
 class ScaffoldTest {
@@ -135,7 +135,7 @@ class ScaffoldTest {
 
 `MainActivity` calls `setContent { Text("PersonaForge") }` for now; `Main.kt` uses `application { Window(onCloseRequest = ::exitApplication) { Text("PersonaForge") } }`.
 
-- [ ] **Step 5: Build and commit**
+- [x] **Step 5: Build and commit**
 
 Run: `./gradlew :core:jvmTest :shared:compileKotlinJvm :androidApp:assemblePlaystoreDebug`
 Expected: BUILD SUCCESSFUL; `ScaffoldTest` passes.
