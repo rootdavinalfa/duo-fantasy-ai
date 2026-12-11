@@ -4,8 +4,10 @@ import com.personaforge.app.testAppDirs
 import com.personaforge.app.testModelManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.test.runTest
+import okio.FileSystem
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class OnboardingControllerTest {
     @Test
@@ -22,6 +24,25 @@ class OnboardingControllerTest {
             ImportResult.NotGguf,
             controller.importModel("notes.txt", "hello".encodeToByteArray()),
         )
+    }
+
+    @Test
+    fun imports_large_file_from_source_path_without_buffering() = runTest {
+        val dirs = testAppDirs()
+        val source = dirs.root / "external.gguf"
+        FileSystem.SYSTEM.createDirectories(dirs.root)
+        FileSystem.SYSTEM.write(source) {
+            write(byteArrayOf(0x47, 0x47, 0x55, 0x46, 1, 2, 3, 4))
+        }
+        val controller = OnboardingController(
+            totalRamGb = 8,
+            manager = testModelManager(dirs),
+            dirs = dirs,
+            scope = this,
+        )
+        val result = controller.importModel("external.gguf", ByteArray(0), source.toString())
+        assertTrue(result is ImportResult.Imported)
+        assertTrue(FileSystem.SYSTEM.exists(dirs.models / "external.gguf"))
     }
 
     private fun controller(scope: CoroutineScope) = OnboardingController(

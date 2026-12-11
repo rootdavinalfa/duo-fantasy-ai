@@ -93,7 +93,7 @@ fun OnboardingScreen(controller: OnboardingController, onProceed: () -> Unit = {
                     onClick = {
                         scope.launch {
                             val file = picker.pick()
-                            if (file != null) controller.importModel(file.name, file.bytes)
+                            if (file != null) controller.importModel(file.name, file.bytes, file.sourcePath)
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),

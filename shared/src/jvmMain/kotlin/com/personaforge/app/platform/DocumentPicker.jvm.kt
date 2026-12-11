@@ -17,7 +17,7 @@ private class JvmDocumentPicker : DocumentPicker {
         if (approved != JFileChooser.APPROVE_OPTION || file == null) {
             null
         } else {
-            PickedFile(file.name, file.readBytes())
+            PickedFile(file.name, ByteArray(0), file.absolutePath)
         }
     }
 }

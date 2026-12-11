@@ -15,6 +15,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import okio.FileSystem
 import okio.Path
+import okio.buffer
+import okio.Path.Companion.toPath
 
 enum class OnboardingStep { CHOOSE, DOWNLOADING, READY, CHAT }
 
@@ -98,19 +100,36 @@ class OnboardingController(
         }
     }
 
-    suspend fun importModel(name: String, bytes: ByteArray): ImportResult {
+    suspend fun importModel(name: String, bytes: ByteArray, sourcePath: String? = null): ImportResult {
         val safeName = name.substringAfterLast('/').substringAfterLast('\\')
         if (!safeName.endsWith(".gguf", ignoreCase = true)) return ImportResult.NotGguf
+        fileSystem.createDirectories(dirs.models)
+        val target = dirs.models / safeName
+
+        if (sourcePath != null) {
+            val source = sourcePath.toPath()
+            val meta = fileSystem.metadataOrNull(source)
+            if (meta?.isRegularFile != true) return ImportResult.NotGguf
+            if ((meta.size ?: 0L) > MAX_MODEL_BYTES) return ImportResult.TooLarge
+            val header = runCatching { fileSystem.read(source) { readByteArray(GGUF_MAGIC.size.toLong()) } }
+                .getOrNull()
+            if (header == null || !header.contentEquals(GGUF_MAGIC)) return ImportResult.NotGguf
+            fileSystem.source(source).buffer().use { input ->
+                fileSystem.sink(target).buffer().use { output -> input.readAll(output) }
+            }
+            manager.registerImported(target, meta.size ?: 0L)
+            _state.update { it.copy(step = OnboardingStep.READY, importedPath = target, error = null) }
+            return ImportResult.Imported(target)
+        }
+
         if (bytes.size.toLong() > MAX_MODEL_BYTES) return ImportResult.TooLarge
         if (bytes.size < GGUF_MAGIC.size || !bytes.copyOfRange(0, GGUF_MAGIC.size).contentEquals(GGUF_MAGIC)) {
             return ImportResult.NotGguf
         }
-        fileSystem.createDirectories(dirs.models)
-        val path = dirs.models / safeName
-        fileSystem.write(path) { write(bytes) }
-        manager.registerImported(path, bytes.size.toLong())
-        _state.update { it.copy(step = OnboardingStep.READY, importedPath = path, error = null) }
-        return ImportResult.Imported(path)
+        fileSystem.write(target) { write(bytes) }
+        manager.registerImported(target, bytes.size.toLong())
+        _state.update { it.copy(step = OnboardingStep.READY, importedPath = target, error = null) }
+        return ImportResult.Imported(target)
     }
 
     private companion object {
