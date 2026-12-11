@@ -658,14 +658,14 @@ git commit -m "feat: add four-step campaign setup wizard"
 - Consumes: `GameStore`, `CharacterRules`, `ClassPresets`, `Items`.
 - Produces: `CharacterController.state`, `.setClass(id)`, `.setField(...)`, `.setAbility(...)`, `.useItem(id)`, `.longRest()`, `.save()`.
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 ```kotlin
 @Test fun choosing_a_class_applies_its_abilities_and_derived_stats() = runTest {
     val c = controller()
     c.setClass("wizard")
     assertEquals(16, c.state.value.sheet.abilities[Ability.INT])
-    assertEquals(8, c.state.value.sheet.hp) // 6 + 1 CON mod + 0
+    assertEquals(7, c.state.value.sheet.hp) // 6 + CON mod 1 + 0
     assertEquals(11, c.state.value.armorClass) // 10 + min(1, 5)
 }
 
@@ -683,21 +683,21 @@ git commit -m "feat: add four-step campaign setup wizard"
 }
 ```
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `./gradlew :shared:jvmTest --tests "com.personaforge.app.character.CharacterControllerTest"`
 Expected: FAIL.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 Screen: class preset strip, editable name/race/background, six ability steppers, derived HP/AC/speed/proficiency/saves/skills, gold, pack with consumable buttons, long rest, and a Downed banner. Changing class applies the preset abilities and full HP, then allows per-ability edits. Use `CharacterRules` for every displayed value. Save on each committed edit (debounced 300 ms in the controller). Reachable from the campaign block, Chronicle header, and wizard; not a top-level nav item.
 
-- [ ] **Step 4: Verify pass**
+- [x] **Step 4: Verify pass**
 
 Run: `./gradlew :shared:jvmTest --tests "com.personaforge.app.character.CharacterControllerTest"`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add shared/src

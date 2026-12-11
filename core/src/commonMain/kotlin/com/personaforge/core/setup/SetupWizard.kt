@@ -1,9 +1,8 @@
 package com.personaforge.core.setup
 
 import com.personaforge.core.character.Ability
-import com.personaforge.core.character.CharacterRules
 import com.personaforge.core.character.CharacterSheet
-import com.personaforge.core.character.ClassPresets
+import com.personaforge.core.character.DefaultCharacter
 import com.personaforge.core.companion.CompanionCard
 import com.personaforge.core.seed.SeedCatalog
 import com.personaforge.core.seed.SettingPack
@@ -28,7 +27,7 @@ data class SetupState(
     val customGoal: String = "",
     val customSetting: String = "vault",
     val importedBoard: Storyboard? = null,
-    val character: CharacterSheet = defaultCharacter(),
+    val character: CharacterSheet = DefaultCharacter.sheet(),
     val companionId: String? = null,
     val error: String? = null,
 )
@@ -217,20 +216,4 @@ class SetupWizard(
 
     private fun questsFor(setting: String) =
         packs.firstOrNull { it.id == setting }?.quests.orEmpty()
-}
-
-private fun defaultCharacter(): CharacterSheet {
-    val preset = ClassPresets.byId("fighter")
-    val base = CharacterSheet(
-        name = "Rowan Vale",
-        classId = preset.id,
-        race = "Human",
-        background = "Soldier",
-        abilities = preset.abilities,
-        xp = 0,
-        gold = 0,
-        hp = 0,
-        inventory = preset.kit,
-    )
-    return base.copy(hp = CharacterRules().maxHp(base, ClassPresets.all))
 }

@@ -18,6 +18,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.personaforge.app.chronicle.ChronicleController
 import com.personaforge.app.chronicle.ChronicleScreen
+import com.personaforge.app.character.CharacterController
+import com.personaforge.app.character.CharacterScreen
 import com.personaforge.app.engine.EngineController
 import com.personaforge.app.engine.EngineScreen
 import com.personaforge.app.model.InstalledModel
@@ -68,8 +70,12 @@ fun App(
         val setup = remember(deps) {
             SetupController(deps.gameStore, SetupWizard(), deps.preset)
         }
+        val character = remember(deps) {
+            CharacterController(deps.gameStore, deps.scope)
+        }
         val engineState by engine.state.collectAsState()
         val chronicleState by chronicle.state.collectAsState()
+        val characterState by character.state.collectAsState()
         var models by remember { mutableStateOf<List<InstalledModel>>(emptyList()) }
         val stack = remember { ScreenStack() }
         val current = stack.current
@@ -77,6 +83,7 @@ fun App(
         LaunchedEffect(current) { models = deps.modelManager.discover() }
         LaunchedEffect(deps) {
             deps.gameStore.listStories().firstOrNull()?.let { chronicle.load(it.id) }
+            character.load()
         }
 
         val campaign = chronicleState.story?.let { story ->
@@ -139,7 +146,15 @@ fun App(
                 )
                 Screen.Stories -> Placeholder("Story manager", "Resume, switch and restart arrive with Task 2.12.")
                 Screen.Companions -> Placeholder("Companions", "The roster and creator arrive with Task 2.13.")
-                Screen.Character -> Placeholder("Character sheet", "The persistent sheet arrives with Task 2.11.")
+                Screen.Character -> CharacterScreen(
+                    state = characterState,
+                    onClass = character::setClass,
+                    onField = character::setField,
+                    onAbility = character::setAbility,
+                    onUseItem = character::useItem,
+                    onLongRest = character::longRest,
+                    onBack = { stack.pop() },
+                )
             }
         }
     }

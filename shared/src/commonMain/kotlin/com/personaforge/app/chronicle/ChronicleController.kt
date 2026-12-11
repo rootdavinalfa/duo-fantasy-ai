@@ -5,6 +5,7 @@ import com.personaforge.app.db.GameStore
 import com.personaforge.core.character.CharacterRules
 import com.personaforge.core.character.CharacterSheet
 import com.personaforge.core.character.ClassPresets
+import com.personaforge.core.character.DefaultCharacter
 import com.personaforge.core.chat.ChatMessage
 import com.personaforge.core.chat.MessageMeta
 import com.personaforge.core.chat.MessageRole
@@ -59,7 +60,7 @@ class ChronicleController(
         val card = store.listCompanions().firstOrNull { it.id == snapshot.state.companionId }
             ?: SeedCatalog.companion(snapshot.state.companionId)
             ?: SeedCatalog.companions.first()
-        val sheet = store.loadCharacter() ?: defaultSheet()
+        val sheet = store.loadCharacter() ?: DefaultCharacter.sheet()
         _state.value = ChronicleState(
             story = snapshot.state,
             sheet = sheet,
@@ -209,22 +210,6 @@ class ChronicleController(
         val updated = sheet.copy(hp = rules.maxHp(sheet, ClassPresets.all))
         _state.update { it.copy(sheet = updated) }
         scope.launch { store.saveCharacter(updated) }
-    }
-
-    private fun defaultSheet(): CharacterSheet {
-        val preset = ClassPresets.byId("fighter")
-        val base = CharacterSheet(
-            name = "Rowan Vale",
-            classId = preset.id,
-            race = "Human",
-            background = "Soldier",
-            abilities = preset.abilities,
-            xp = 0,
-            gold = 0,
-            hp = 0,
-            inventory = preset.kit,
-        )
-        return base.copy(hp = rules.maxHp(base, ClassPresets.all))
     }
 
     private fun Bond.applying(delta: Bond): Bond = Bond(

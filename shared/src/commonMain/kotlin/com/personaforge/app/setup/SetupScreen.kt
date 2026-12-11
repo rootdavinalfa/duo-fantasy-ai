@@ -38,7 +38,6 @@ import com.personaforge.core.companion.CompanionCard
 import com.personaforge.core.setup.SetupSource
 import com.personaforge.core.setup.SetupState
 import com.personaforge.core.setup.SetupStep
-import com.personaforge.core.setup.SetupWizard
 import com.personaforge.core.seed.SeedCatalog
 import kotlinx.coroutines.launch
 import okio.FileSystem
