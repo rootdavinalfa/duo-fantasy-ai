@@ -633,7 +633,7 @@ git commit -m "feat(shared): add Llamatik engine adapter"
 - Consumes: `InferenceEngine`, `PromptPayload`, `CompanionCard` (test card for now).
 - Produces: `PromptBuilder.chat(card, history, input): PromptPayload`; `ChatController.state: StateFlow<ChatState>`, `.send(text)`, `.stop()`; `EngineStats(firstTokenMs, tokens, elapsedMs)`.
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 ```kotlin
 @Test fun prompt_keeps_character_and_forbids_player_narration() {
@@ -655,23 +655,23 @@ git commit -m "feat(shared): add Llamatik engine adapter"
 }
 ```
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `./gradlew :core:jvmTest --tests "com.personaforge.core.prompt.PromptBuilderTest"`
 Expected: FAIL.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 System prompt: `You are {name}, {archetype}. Stay in character. Reply with 2–5 sentences of prose and dialogue. Never write the player's actions or dialogue. Never output JSON, state, or rules.` Context contains `<card>` scenario + the three voice anchors + `</card>`, then `<history>` last 12 messages with `You:` / `{shortName}:` / `Scene:` prefixes. User is the raw input. Strip control characters and cap input at 4000 chars.
 
 `ChatController.send`: ignore blank/streaming sends; append the player message immediately; collect events into a buffer; on `Done` append one assistant message and set `streaming = false`; on `Failed` keep the user message and set `error`; on cancellation keep the partial text only if non-empty. Use a `Mutex` so two sends cannot interleave. `stop()` cancels the job and calls `engine.cancel()`.
 
-- [ ] **Step 4: Verify pass**
+- [x] **Step 4: Verify pass**
 
 Run: `./gradlew :shared:jvmTest --tests "com.personaforge.app.chat.ChatControllerTest"`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add core/src shared/src
