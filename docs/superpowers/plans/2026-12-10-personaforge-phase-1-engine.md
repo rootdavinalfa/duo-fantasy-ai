@@ -448,7 +448,7 @@ git commit -m "feat(shared): add SQLDelight stores with backup recovery"
 - Consumes: Llamatik 2.6.0 source, git submodules, Android NDK/CMake, JDK 21.
 - Produces: `build/llamatik-src` pinned checkout; Gradle property `-Ppersonaforge.llamatikSource=<path>`; Android builds resolve `com.llamatik:core` to the Vulkan-enabled `:core` project; macOS and Linux desktop keep the official artifact (Metal dylib + Vulkan variants).
 
-- [ ] **Step 1: Write the failing GPU verification**
+- [x] **Step 1: Write the failing GPU verification**
 
 `scripts/verify-llamatik-gpu.sh`:
 
@@ -477,12 +477,12 @@ unzip -p "$jar" native/linux/libllama_jni_vulkan.so | strings | grep -qiE 'ggml_
 echo "GPU artifacts ok: Android Vulkan + macOS Metal + Linux Vulkan"
 ```
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `bash scripts/verify-llamatik-gpu.sh`
 Expected: FAIL, missing Android AAR.
 
-- [ ] **Step 3: Implement the build and wiring**
+- [x] **Step 3: Implement the build and wiring**
 
 `scripts/build-llamatik-gpu.sh`:
 
@@ -528,6 +528,8 @@ macOS desktop uses the official `com.llamatik:core-jvm:2.6.0` artifact with Meta
 
 - [ ] **Step 4: Verify pass**
 
+> Vulkan AAR built and `scripts/verify-llamatik-gpu.sh` passes. Composite `:androidApp:assemblePlaystoreDebug -Ppersonaforge.llamatikSource=build/llamatik-src` configured successfully (`--dry-run`), but the debug native rebuild was stopped before completion. Re-run before Gate 1.
+
 Run:
 
 ```bash
@@ -540,7 +542,7 @@ LLAMATIK_CMAKE_ARGS="-DGGML_VULKAN=ON" ./gradlew :androidApp:assemblePlaystoreDe
 
 Expected: PASS; the Android AAR contains Vulkan symbols and the app builds against the composite `:core`. Record the source tag, artifact path, and backend proof in `docs/superpowers/notes/2026-12-11-llamatik-gpu-build.md`.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add scripts settings.gradle.kts gradle.properties docs/superpowers/notes
