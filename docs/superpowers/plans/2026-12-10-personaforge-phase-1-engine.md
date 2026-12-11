@@ -281,7 +281,7 @@ git commit -m "feat(core): add verified GGUF catalog"
 - Consumes: `ModelSpec`, Ktor `HttpClient`, Okio `FileSystem`.
 - Produces: `ResumableDownloader.download(spec, targetDir, onProgress): Result<Path>`; `DownloadState`; `DownloadException.ChecksumMismatch`, `DownloadException.HttpStatus`, `DownloadException.NoSpace`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```kotlin
 @Test fun resumes_from_partial_file_with_range() = runBlocking {
@@ -304,21 +304,21 @@ git commit -m "feat(core): add verified GGUF catalog"
 }
 ```
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `./gradlew :shared:jvmTest --tests "com.personaforge.app.model.ResumableDownloaderTest"`
 Expected: FAIL, class unresolved.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 `download` opens `<fileName>.part` in append mode, sends `Range: bytes=<size>-` when size > 0, accepts `206` or `200` (a `200` restarts the part from zero), streams bytes with a 64 KiB buffer, and reports `(downloaded, total)` every chunk. `total = start + response.contentLength`. On completion, hash the whole part with `HashingSink.sha256()`, compare lowercase hex to `spec.sha256`; on mismatch delete the part and return `DownloadException.ChecksumMismatch`. On match, `FileSystem.atomicMove(part, final)`. Use `ensureActive()` in the read loop so cancellation leaves the part file intact. Never log the URL with tokens.
 
-- [ ] **Step 4: Verify pass**
+- [x] **Step 4: Verify pass**
 
 Run: `./gradlew :shared:jvmTest --tests "com.personaforge.app.model.ResumableDownloaderTest"`
 Expected: PASS (resume, checksum, cancellation leaves part).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add shared/src
