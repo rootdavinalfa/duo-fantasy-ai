@@ -22,10 +22,12 @@ android {
         create("playstore") {
             dimension = "distribution"
             applicationId = "com.personaforge.app"
+            buildConfigField("String", "FLAVOR", "\"playstore\"")
         }
         create("direct") {
             dimension = "distribution"
             applicationId = "com.personaforge.unbound"
+            buildConfigField("String", "FLAVOR", "\"direct\"")
         }
     }
 

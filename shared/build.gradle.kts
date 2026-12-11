@@ -25,7 +25,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(project(":core"))
+            api(project(":core"))
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
             implementation(libs.compose.material3)
@@ -55,6 +55,7 @@ kotlin {
         }
         jvmTest.dependencies {
             implementation(libs.compose.ui.test.junit4)
+            implementation(libs.compose.ui.test)
             implementation(libs.compose.desktop)
             implementation(libs.ktor.client.mock)
             implementation(libs.sqldelight.sqlite.driver)

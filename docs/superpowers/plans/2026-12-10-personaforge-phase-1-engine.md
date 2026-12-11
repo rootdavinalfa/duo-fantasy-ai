@@ -700,7 +700,7 @@ git commit -m "feat: stream chat through the engine contract"
 - Consumes: `ModelCatalog`, `ModelManager`, `recommendTier`, `AppConfig`.
 - Produces: `AppTheme`, `App(config, platform, deps)`, `OnboardingController.state`, `.select(spec)`, `.importModel(name, bytes)`, `.skip()`, `.download(spec)`; `PlatformInfo.totalRamGb`; `rememberDocumentPicker`.
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 ```kotlin
 @Test fun skips_to_chat_without_a_model() = runTest {
@@ -724,12 +724,12 @@ Compose smoke:
 }
 ```
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `./gradlew :shared:jvmTest --tests "com.personaforge.app.onboarding.OnboardingControllerTest"`
 Expected: FAIL.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 `Theme.kt` maps the prototype tokens exactly: ground `#0c0a08`, surface `#15110d`, raised `#211a14`, active `#2a2119`, rule `#221c16`, control `#4a3d2f`, text `#e5dfd4`, muted `#c3b6a2`, faint `#a2967f`, accent `#d9a253`, neutral data `#d8cbb4`, negative `#e58a76`; card radius 20, pill 999. Use `FontFamily.SansSerif` for UI and `FontFamily.Serif` for prose; bundled fonts are a later polish item.
 
@@ -744,7 +744,9 @@ Wire `MainActivity`/`Main.kt` to `App(AppConfig(...), PlatformContext(...))`.
 Run: `./gradlew :shared:jvmTest --tests "com.personaforge.app.ui.AppSmokeTest" :androidApp:assemblePlaystoreDebug :desktopApp:run`
 Expected: PASS; desktop window opens on onboarding.
 
-- [ ] **Step 5: Commit**
+> Automated checks passed (`AppSmokeTest` 1/1, Android APK, desktop compile). `:desktopApp:run` interactive window not verified (no GUI session); re-run manually before Gate 1.
+
+- [x] **Step 5: Commit**
 
 ```bash
 git add shared/src androidApp/src desktopApp/src
