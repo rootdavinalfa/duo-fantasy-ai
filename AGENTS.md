@@ -48,12 +48,17 @@ export JAVA_HOME=/Library/Java/JavaVirtualMachines/amazon-corretto-17.jdk/Conten
 
 ./gradlew :core:jvmTest
 ./gradlew :shared:jvmTest
-./gradlew :androidApp:assemblePlaystoreDebug :androidApp:assembleDirectDebug
+
+# GPU artifacts: Android Vulkan (and Linux/Windows desktop GPU when applicable)
+bash scripts/build-llamatik-gpu.sh
+LLAMATIK_CMAKE_ARGS="-DGGML_VULKAN=ON" ./gradlew \
+  :androidApp:assemblePlaystoreDebug :androidApp:assembleDirectDebug \
+  -Ppersonaforge.llamatikSource=build/llamatik-src
 ./gradlew :desktopApp:run
 ./gradlew :desktopApp:packageDistributionForCurrentOS
 ```
 
-`local.properties` holds `sdk.dir` and is gitignored. The browser prototype still runs with:
+`local.properties` holds `sdk.dir` and is gitignored. macOS desktop uses the official Llamatik artifact with Metal enabled. Linux desktop uses the official JAR's Vulkan variants. Android uses the source-built Vulkan AAR through the composite property above. Windows needs a source CUDA build for GPU; otherwise it runs CPU explicitly. The browser prototype still runs with:
 
 ```bash
 python3 -m http.server 8000   # http://localhost:8000
@@ -66,6 +71,7 @@ python3 -m http.server 8000   # http://localhost:8000
 :shared      KMP library: Compose UI, SQLDelight, Llamatik adapter, downloads, billing, license
 :androidApp  com.android.application only; thin MainActivity + flavors
 :desktopApp  kotlin("jvm") + Compose Desktop; thin main
+scripts/                     GPU Llamatik build/verify scripts
 tools/license-issuer  JVM-only, never shipped
 ```
 
@@ -94,13 +100,14 @@ tools/license-issuer  JVM-only, never shipped
 - Direct-only companion content must live only in direct app assets/resources, never in `:shared`, so it cannot leak into the Play APK.
 - Reports store a hash/category/version/model id only. Never message text, names, or user identifiers.
 - No analytics, telemetry, cloud chat, or account system.
+- GPU offload is the default (`gpuLayers = -1`). A CPU-only run is an explicit, visible user choice, never the default and never a silent fallback.
 - Refund/expiry relocks Pro features but never deletes stories, companions, or the character.
 - Never commit keystores, RevenueCat keys, model checksums' private sources, or the license private key. The license private key stays at `$HOME/.personaforge/license-private.pem`; CI secrets stay in GitHub Secrets.
 
 ## Known limitations and risks
 
 - **`min_p`:** Llamatik 2.6.0 does not expose it. Keep the value persisted, disable the slider, and state the reason. Do not emulate it with top-p.
-- **GPU:** published Llamatik Maven artifacts are CPU-only. `gpuLayers` is exposed but defaults to `0`; GPU offload requires building Llamatik from source. Do not claim GPU acceleration.
+- **GPU:** required. macOS desktop Metal is enabled in the official 2.6.0 artifact; Linux desktop's official JAR ships Vulkan variants; Android must use the source-built Vulkan AAR (`scripts/build-llamatik-gpu.sh` plus the composite property); Windows needs `-DGGML_CUDA=ON` source build for GPU. `gpuLayers` defaults to `-1`; verify `ggml_metal`/`ggml_vulkan` in the native logs. Do not ship or gate on a silent CPU fallback.
 - **compileSdk 37:** required by the Llamatik AAR and only available on the SDK canary channel. A fresh clone must install it before the Android build.
 - **Desktop gamepad and iOS** are out of scope for these plans. Android controller keys and desktop keyboard are supported.
 - **Model licenses:** every catalog entry must carry a license name and HTTPS URL. Do not add a model without both.

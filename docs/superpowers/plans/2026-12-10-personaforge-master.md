@@ -6,7 +6,7 @@
 
 **Architecture:** Four Gradle modules. `:core` is pure Kotlin domain (models, rules, story director, prompt builder, validation). `:shared` is the KMP library (Compose UI, controllers, SQLDelight, Llamatik adapter, downloads, billing, license). `:androidApp` and `:desktopApp` are thin entry points. AGP 9 forbids `com.android.application` in a KMP module, so the split is mandatory. The browser prototype (`app.js`, `data.js`, `index.html`, `styles.css`) is the behavioral and visual reference, not a module.
 
-**Tech Stack:** Kotlin 2.4.21, Compose Multiplatform 1.13.0, AGP 9.5.3, Gradle 9.8.2, JDK 21 toolchain, Llamatik 2.6.0 (`com.llamatik:core`, `:network`, `:server`), SQLDelight 2.4.1, Ktor 3.6.1, Okio 3.18.2, kotlinx-serialization 1.13.0, kotlinx-coroutines 1.11.0, WorkManager 2.12.0, RevenueCat purchases-kmp 4.4.0, BouncyCastle 1.87, compileSdk 37 / minSdk 26.
+**Tech Stack:** Kotlin 2.4.21, Compose Multiplatform 1.13.0, AGP 9.5.3, Gradle 9.8.2, JDK 21 toolchain, Llamatik 2.6.0 with GPU backends (`com.llamatik:core`, `:network`, `:server`; Metal on macOS, Vulkan on Android, CUDA/Vulkan on desktop), SQLDelight 2.4.1, Ktor 3.6.1, Okio 3.18.2, kotlinx-serialization 1.13.0, kotlinx-coroutines 1.11.0, WorkManager 2.12.0, RevenueCat purchases-kmp 4.4.0, BouncyCastle 1.87, compileSdk 37 / minSdk 26.
 
 **Spec:** `PRD.md` (v1.3). Behavioral source of truth for prototype semantics: `app.js`, `data.js`; visual tokens: `styles.css` `:root`.
 
@@ -45,6 +45,7 @@ Copied from the PRD; every task inherits these.
 - **Distribution:** `playstore` (SFW companions, safety filter on by default, report action, Play Billing) and `direct` (unrestricted companions/catalog, Ed25519 offline lifetime license). Desktop is always `direct`.
 - **Pricing:** $4.99/month, $29.99/year, $49.99 lifetime. Free: 2 companions, 1 active story, 10-message window, affection-only HUD, default preset. Pro: unlimited, full HUD, card import/export, summarizer, lorebooks, sampler tuning, 16K context, LAN offload.
 - **KPIs:** first token `< 1.5 s`, `>= 12 tok/s` on a mid-range Snapdragon 7/8 with a 4B `Q4_K_M` model.
+- **GPU:** `gpuLayers = -1` (all layers) is the default. macOS desktop uses Llamatik's Metal-enabled artifact; Linux desktop's official JAR includes Vulkan variants. Android must build Llamatik from source with `LLAMATIK_CMAKE_ARGS="-DGGML_VULKAN=ON"` (or `-Pllamatik.cmake.args`); Windows needs `-DGGML_CUDA=ON` for GPU. A build without GPU symbols fails Gate 1. A CPU fallback is allowed only after an explicit user action and must be visible.
 - **Build:** compileSdk 37 (Llamatik AAR requires `minCompileSdk=37`), minSdk 26, JDK 21 toolchain, Gradle 9.8.2. `:core` and `:shared` use `com.android.kotlin.multiplatform.library`; `:androidApp` must not be a KMP module.
 - **Trust boundary:** the LLM never owns state. It writes prose and storyboard JSON only; Kotlin validates every field and owns checks, rewards, gating, and completion. Imported cards/storyboards are untrusted input and are sanitized/capped.
 
@@ -126,7 +127,7 @@ data class GenerationParams(
     val contextLength: Int = 8192,
     val maxTokens: Int = 256,
     val numThreads: Int = -1,
-    val gpuLayers: Int = 0,
+    val gpuLayers: Int = -1,
     val batchSize: Int = 512,
     val flashAttention: Boolean = false,
 )
@@ -317,7 +318,7 @@ expect class PlatformContext
 
 | Phase | Tasks | Working software at the gate | Plan |
 |---|---|---|---|
-| 1 Engine | 11 | Android + Desktop app streams a downloaded GGUF, BYOM works, models/presets persist, installers build | phase-1 |
+| 1 Engine | 12 | Android + Desktop app streams a downloaded GGUF on GPU, BYOM works, models/presets persist, installers build | phase-1 |
 | 2 Story foundation | 14 | Full setup wizard, sheet, companions, six campaigns, deterministic checks/completion, per-story saves, prototype v4 import | phase-2 |
 | 3 Story LLM + memory | 10 | LLM storyboards with validation/fallback, rolling summary, lorebooks, regenerate/rewind/branch, LAN desktop inference | phase-3 |
 | 4 Flavors + billing | 9 | Playstore/direct builds with real content gating, safety/report, age gate, RevenueCat purchases, offline license, release CI | phase-4 |
@@ -328,7 +329,10 @@ Gates are cumulative. Do not start Phase 2 before Phase 1's gate passes on a rea
 
 - `./gradlew :core:jvmTest :shared:jvmTest` green.
 - `./gradlew :androidApp:assemblePlaystoreDebug` and `:desktopApp:packageDistributionForCurrentOS` green.
-- Desktop and a mid-range Android device load a real 3B/7B GGUF and stream a reply; TTFT/tok-s shown in Engine is recorded.
+- `bash scripts/verify-llamatik-gpu.sh` passes: the Android AAR contains Vulkan symbols and the macOS JVM native contains Metal symbols.
+- Desktop and a mid-range Android device load a real 3B/7B GGUF with `gpuLayers = -1` and stream a reply.
+- Desktop logs show `ggml_metal` (macOS) or `ggml_vulkan` (Linux); Android `logcat` shows the Vulkan backend after a prompt. Record the log lines and the exact device/OS.
+- TTFT/tok-s shown in Engine is recorded. If it misses the KPI, tune threads/context or record the device as unsupported; do not mark the gate passed with a CPU-only run.
 - Kill the app at ~50% download, relaunch, and the download resumes from that byte, not zero.
 - Corrupt the `.gguf` (flip a byte) and install refuses it with a checksum error.
 
@@ -369,7 +373,7 @@ Manual stores steps (Play Console, RevenueCat dashboard, Paddle, Apple) are list
 8. **Desktop gamepad is out of scope.** Android controller D-pad/A/B works through key events; desktop supports keyboard (Escape/arrows/Enter) and mouse. The PRD's gamepad wording comes from the browser prototype; pretending a cross-platform gamepad layer exists would be false. Revisit only if users ask.
 9. **iOS is deferred.** The PRD lists it, but the chosen first targets are Android + Desktop. `:core`/`:shared` stay iOS-ready (no JVM-only APIs in common code); an `iosApp` + `iosMain` actuals track starts after Phase 4.
 10. **No telemetry.** Privacy is the product. KPIs are measured by the local benchmark screen and store consoles, not an analytics SDK.
-11. **Prebuilt Llamatik artifacts are CPU-only.** The Maven artifacts do not enable Vulkan/CUDA; a GPU build requires compiling Llamatik from source. `gpuLayers` is exposed and persisted, but defaults to `0`; do not claim GPU acceleration in the UI until a GPU-enabled build ships. Metal on macOS may work through the JVM native build, but it must be measured, not assumed.
+11. **GPU is a build requirement, not a runtime toggle.** macOS desktop is Metal-enabled in the official artifact; Linux desktop's official JAR includes Vulkan variants; Android must use a Llamatik source build with `LLAMATIK_CMAKE_ARGS="-DGGML_VULKAN=ON"`; Windows needs a CUDA source build with `-DGGML_CUDA=ON`. `gpuLayers` defaults to `-1`. A CPU run is allowed only after an explicit user action, is labeled in the UI, and fails the GPU gate if it was the only path tested.
 
 ---
 
@@ -377,14 +381,15 @@ Manual stores steps (Play Console, RevenueCat dashboard, Paddle, Apple) are list
 
 These are the failures most likely to reach a user even if every task's tests pass. Each is pinned to a task below.
 
-1. **`min_p` silence** — a user sets Min-P and sees no effect. Task 1.7 disables it with a visible reason; Task 3's gate records the limitation.
-2. **SDK 37 / Llamatik AAR mismatch** — a fresh clone cannot resolve Android because `platforms;android-37.0` is only on the canary channel. Task 1.1 installs it explicitly and verifies a clean build.
-3. **Silent story soft-lock** — a failed check or a wrong location leaves no path forward. Task 2.6 tests failure→retry→success and downed→rest→retry.
-4. **Half-written save on kill** — chat says one thing, bonds/rewards say another. Tasks 2.5 and 2.7 write state+message in one transaction and test kill points.
-5. **Mid-stream flavor leak** — a direct-only companion or explicit line appears in the playstore build. Phase 4 tasks test runtime filtering and APK contents, not just the policy function.
-6. **Pro gating loses data** — a refunded user loses stories or custom companions. Task 4.4 tests that gating hides access but never deletes rows.
-7. **LAN endpoint open to the whole network** — any device can use the desktop GPU. Task 3.7 requires pairing approval and a bearer token.
-8. **Prompt budget overflow** — long campaigns throw context errors. Task 3.2 trims history by budget, keeping the card, state, and summary.
+1. **Silent CPU fallback** — `gpuLayers = -1` is set, but the native binary has no GPU backend, so the app answers slowly and looks fine. Task 1.7 verifies GPU symbols; Task 1.12 checks the native logs on device.
+2. **`min_p` silence** — a user sets Min-P and sees no effect. Task 1.11 disables it with a visible reason; Task 3's gate records the limitation.
+3. **SDK 37 / Llamatik AAR mismatch** — a fresh clone cannot resolve Android because `platforms;android-37.0` is only on the canary channel. Task 1.1 installs it explicitly and verifies a clean build.
+4. **Silent story soft-lock** — a failed check or a wrong location leaves no path forward. Task 2.6 tests failure→retry→success and downed→rest→retry.
+5. **Half-written save on kill** — chat says one thing, bonds/rewards say another. Tasks 2.5 and 2.8 write state+message in one transaction and test kill points.
+6. **Mid-stream flavor leak** — a direct-only companion or explicit line appears in the playstore build. Phase 4 tasks test runtime filtering and APK contents, not just the policy function.
+7. **Pro gating loses data** — a refunded user loses stories or custom companions. Task 4.4 tests that gating hides access but never deletes rows.
+8. **LAN endpoint open to the whole network** — any device can use the desktop GPU. Task 3.7 requires pairing approval and a bearer token.
+9. **Prompt budget overflow** — long campaigns throw context errors. Task 3.2 trims history by budget, keeping the card, state, and summary.
 
 ---
 

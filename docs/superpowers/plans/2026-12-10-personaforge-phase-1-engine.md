@@ -17,6 +17,7 @@
 - Tier mapping: `<6` Lite, `6–11` Standard, `>=12` Pro. Lite 3B `Q4_K_M`; Standard 7–8B `Q4_K_M`/`IQ4_XS`; Pro 12B+ `Q4_K_M`/`Q5_K_M`.
 - Context values: 2048/4096/8192/12288/16384. Default preset Balanced: temp 0.8, minP 0.05, topP 0.95, repeat 1.1, context 8192.
 - Llamatik 2.6.0 `updateGenerateParams` has no `minP`. Persist it, never display a working control for it.
+- GPU layers default to `-1` (all). The Android AAR must be source-built with Vulkan; macOS desktop uses Metal. A CPU-only run is explicit, labeled, and cannot pass Gate 1.
 - All `LlamaBridge` calls run on one confined dispatcher. One generation at a time.
 - Downloads are resumable via HTTP Range, verified by SHA-256, written to `.part`, then atomically renamed.
 - No network calls except model downloads and license/catalog fetches added later.
@@ -26,8 +27,9 @@
 1. **Interrupted 5 GB download** — after a kill at 90%, resume must send `Range: bytes=<n>-`, not restart. Task 1.4 test.
 2. **Checksum mismatch** — a corrupted/truncated file must never be installed or loaded. Task 1.4 test.
 3. **RAM gap (9–11 GB)** — a 10 GB phone must get Standard, not Pro/Lite. Task 1.2 test.
-4. **OOM/load failure** — status returns to `NotLoaded` with a recoverable message; app does not crash. Task 1.7 test + manual.
-5. **Cancel mid-stream** — tokens stop, partial text is saved once, no second completion event. Task 1.8 test.
+4. **Silent CPU fallback** — `gpuLayers = -1` but the native binary has no GPU backend. Tasks 1.7 and 1.12 verify symbols and logs; a CPU-only run cannot pass Gate 1.
+5. **OOM/load failure** — status returns to `NotLoaded` with a recoverable message; app does not crash. Task 1.8 test + manual.
+6. **Cancel mid-stream** — tokens stop, partial text is saved once, no second completion event. Task 1.9 test.
 
 ---
 
@@ -58,7 +60,7 @@ yes | "$HOME/Library/Android/sdk/cmdline-tools/latest/bin/sdkmanager" --channel=
   "platforms;android-37.0" "build-tools;37.0.0"
 ```
 
-Add `local.properties` with `sdk.dir=/Users/davinalfarizkypb/Library/Android/sdk`; add it to `.gitignore`.
+Add `local.properties` with `sdk.dir=/Users/davinalfarizkypb/Library/Android/sdk`; add it to `.gitignore`. `.gitignore` must also contain `.gradle/`, `build/`, `local.properties`, `.idea/`, `*.iml`, `.DS_Store`, and `captures/` so the Llamatik source checkout in `build/llamatik-src` never gets committed.
 
 - [ ] **Step 2: Write the version catalog and settings**
 
@@ -179,6 +181,10 @@ git commit -m "build: scaffold KMP modules for Android and desktop"
     assertEquals(-1, SamplerPresets.byId("strict").storyDcDelta)
     assertEquals(12288, SamplerPresets.byId("creative").params.contextLength)
 }
+
+@Test fun gpu_layers_default_to_all() {
+    assertEquals(-1, GenerationParams().gpuLayers)
+}
 ```
 
 - [ ] **Step 2: Run to verify failure**
@@ -191,6 +197,8 @@ Expected: FAIL with unresolved `ModelTier`/`recommendTier`.
 `recommendTier`: `gb < 6 -> LITE; gb < 12 -> STANDARD; else PRO`. Clamp negative input to `LITE` and coerce `0..64` at the platform boundary.
 
 `SamplerPresets` exactly as the master's Global Constraints, with `id` values `balanced`, `creative`, `strict`.
+
+`GenerationParams.gpuLayers` defaults to `-1` (offload every layer). Do not default to `0`; a CPU-only run must be an explicit user choice.
 
 `InferenceEngine` follows the master's Shared Contracts exactly. `PromptPayload` is `(system, context, user)`.
 
@@ -424,7 +432,122 @@ git commit -m "feat(shared): add SQLDelight stores with backup recovery"
 
 ---
 
-### Task 1.7: Llamatik Engine Adapter and App Dirs
+### Task 1.7: GPU-Enabled Llamatik Build
+
+**Files:**
+- Create: `scripts/build-llamatik-gpu.sh`
+- Create: `scripts/verify-llamatik-gpu.sh`
+- Modify: `settings.gradle.kts` (conditional composite build + dependency substitution)
+- Modify: `gradle.properties` (document `personaforge.llamatikSource`)
+- Create: `docs/superpowers/notes/2026-12-11-llamatik-gpu-build.md`
+- Test: the shell verification script
+
+**Interfaces:**
+- Consumes: Llamatik 2.6.0 source, git submodules, Android NDK/CMake, JDK 21.
+- Produces: `build/llamatik-src` pinned checkout; Gradle property `-Ppersonaforge.llamatikSource=<path>`; Android builds resolve `com.llamatik:core` to the Vulkan-enabled `:core` project; macOS and Linux desktop keep the official artifact (Metal dylib + Vulkan variants).
+
+- [ ] **Step 1: Write the failing GPU verification**
+
+`scripts/verify-llamatik-gpu.sh`:
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+src="${LLAMATIK_SRC:-build/llamatik-src}"
+aar=$(find "$src/core/build/outputs/aar" -name "*.aar" 2>/dev/null | head -1)
+[ -n "$aar" ] || { echo "missing Android AAR; run scripts/build-llamatik-gpu.sh"; exit 1; }
+
+if unzip -l "$aar" | grep -qi vulkan; then
+  :
+elif unzip -p "$aar" jni/arm64-v8a/libllama_jni.so | strings | grep -qiE 'ggml_vulkan|ggml_backend_vk'; then
+  :
+else
+  echo "Android AAR has no Vulkan backend"; exit 1
+fi
+
+jar=$(find "$HOME/.gradle/caches/modules-2/files-2.1/com.llamatik/core-jvm/2.6.0" -name 'core-jvm-2.6.0.jar' 2>/dev/null | head -1)
+[ -n "$jar" ] || { echo "resolve the desktop dependency first: ./gradlew :shared:compileKotlinJvm"; exit 1; }
+unzip -p "$jar" native/macos/libllama_jni.dylib | strings | grep -qiE 'ggml_metal' \
+  || { echo "macOS JVM native has no Metal backend"; exit 1; }
+unzip -p "$jar" native/linux/libllama_jni_vulkan.so | strings | grep -qiE 'ggml_backend_vk' \
+  || { echo "Linux JVM native has no Vulkan backend"; exit 1; }
+
+echo "GPU artifacts ok: Android Vulkan + macOS Metal + Linux Vulkan"
+```
+
+- [ ] **Step 2: Run to verify failure**
+
+Run: `bash scripts/verify-llamatik-gpu.sh`
+Expected: FAIL, missing Android AAR.
+
+- [ ] **Step 3: Implement the build and wiring**
+
+`scripts/build-llamatik-gpu.sh`:
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+tag="${LLAMATIK_TAG:-2.6.0}"
+src="${LLAMATIK_SRC:-build/llamatik-src}"
+if [ ! -d "$src/.git" ]; then
+  git clone --depth 1 --branch "$tag" https://github.com/ferranpons/Llamatik.git "$src"
+  git -C "$src" submodule update --init --recursive --depth 1
+fi
+# Android: Vulkan backend in the AAR.
+(cd "$src" && ./gradlew :core:assembleRelease -Pllamatik.cmake.args="-DGGML_VULKAN=ON")
+# Linux desktop: the official core-jvm JAR already ships Vulkan variants.
+# Windows desktop GPU needs a CUDA build: ./gradlew :core:assemble ...
+#   -Pllamatik.cmake.args="-DGGML_CUDA=ON" on a Windows runner.
+echo "Llamatik GPU source ready at $src"
+```
+
+`settings.gradle.kts` appends:
+
+```kotlin
+val llamatikSource = providers.gradleProperty("personaforge.llamatikSource").orNull
+if (llamatikSource != null) {
+    includeBuild(llamatikSource) {
+        dependencySubstitution {
+            substitute(module("com.llamatik:core")).using(project(":core"))
+        }
+    }
+}
+```
+
+Document in `gradle.properties` (commented, not active):
+
+```properties
+# Android GPU build: ./scripts/build-llamatik-gpu.sh then
+# LLAMATIK_CMAKE_ARGS="-DGGML_VULKAN=ON" ./gradlew :androidApp:assemblePlaystoreDebug \
+#   -Ppersonaforge.llamatikSource=build/llamatik-src
+```
+
+macOS desktop uses the official `com.llamatik:core-jvm:2.6.0` artifact with Metal enabled. Android's composite build supplies the Vulkan AAR. Do not replace the desktop macOS artifact with the Vulkan build.
+
+- [ ] **Step 4: Verify pass**
+
+Run:
+
+```bash
+bash scripts/build-llamatik-gpu.sh
+./gradlew :shared:compileKotlinJvm >/dev/null   # downloads core-jvm for the Metal check
+bash scripts/verify-llamatik-gpu.sh
+LLAMATIK_CMAKE_ARGS="-DGGML_VULKAN=ON" ./gradlew :androidApp:assemblePlaystoreDebug \
+  -Ppersonaforge.llamatikSource=build/llamatik-src
+```
+
+Expected: PASS; the Android AAR contains Vulkan symbols and the app builds against the composite `:core`. Record the source tag, artifact path, and backend proof in `docs/superpowers/notes/2026-12-11-llamatik-gpu-build.md`.
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add scripts settings.gradle.kts gradle.properties docs/superpowers/notes
+git commit -m "build: add GPU-enabled Llamatik artifacts"
+```
+
+---
+
+### Task 1.8: Llamatik Engine Adapter and App Dirs
 
 **Files:**
 - Create: `shared/src/commonMain/kotlin/com/personaforge/app/engine/LlamatikEngine.kt`
@@ -475,14 +598,14 @@ class LlamatikEngine : InferenceEngine {
 }
 ```
 
-`load` sets `Loading`, calls `initGenerateModel(path)`, maps `Failure("Could not load model")` on false or exception (never swallow `CancellationException`), and sets `Ready` only after params are applied. `generate` uses `generateWithContextStream(system, context, user, onDelta, onDone, onError)` and `awaitClose { LlamaBridge.nativeCancelGenerate() }`. `generateJson` uses `generateJsonWithContext(system, context, user, schema)` on the dispatcher. `unload` calls `shutdown()` and resets status. Document the `minP` omission in one line above `updateGenerateParams`.
+`load` sets `Loading`, calls `initGenerateModel(path)`, maps `Failure("Could not load model")` on false or exception (never swallow `CancellationException`), and sets `Ready` only after params are applied. `updateGenerateParams` must receive `gpuLayers = params.gpuLayers` (default `-1`); the native build uses it to offload every layer. If loading fails while `gpuLayers != 0`, return `Failure("GPU load failed; set GPU layers to 0 to use CPU explicitly")` and leave the status as `Error`; do not silently retry on CPU. `generate` uses `generateWithContextStream(system, context, user, onDelta, onDone, onError)` and `awaitClose { LlamaBridge.nativeCancelGenerate() }`. `generateJson` uses `generateJsonWithContext(system, context, user, schema)` on the dispatcher. `unload` calls `shutdown()` and resets status. Document the `minP` omission in one line above `updateGenerateParams`.
 
 Android `AppDirs` uses `context.getExternalFilesDir(null) ?: filesDir`; JVM uses the OS conventions above. Desktop root `<home>/Library/Application Support/PersonaForge`, `%APPDATA%/PersonaForge`, `~/.local/share/personaforge`.
 
 - [ ] **Step 4: Verify pass + real model smoke**
 
 Run: `./gradlew :shared:jvmTest`
-Then run the desktop app, download `qwen25-3b-q4`, load it, send “Say hello in one sentence.” Expected: tokens appear; Engine shows a loaded status. Record TTFT/tok-s in the task notes.
+Then run the desktop app, download `qwen25-3b-q4`, load it, send “Say hello in one sentence.” Expected: tokens appear; Engine shows a loaded status; the native log contains `ggml_metal` (macOS) or `ggml_vulkan`/`ggml_cuda` (desktop GPU build). If the log only shows the CPU backend, stop and fix Task 1.7 before continuing. Record TTFT/tok-s and the backend log line in the task notes.
 
 - [ ] **Step 5: Commit**
 
@@ -493,7 +616,7 @@ git commit -m "feat(shared): add Llamatik engine adapter"
 
 ---
 
-### Task 1.8: Prompt Builder and Streaming Chat Controller
+### Task 1.9: Prompt Builder and Streaming Chat Controller
 
 **Files:**
 - Create: `core/src/commonMain/kotlin/com/personaforge/core/prompt/PromptBuilder.kt`
@@ -553,7 +676,7 @@ git commit -m "feat: stream chat through the engine contract"
 
 ---
 
-### Task 1.9: Theme, Platform Context, and Onboarding
+### Task 1.10: Theme, Platform Context, and Onboarding
 
 **Files:**
 - Create: `shared/src/commonMain/kotlin/com/personaforge/app/App.kt`
@@ -626,7 +749,7 @@ git commit -m "feat: add onboarding and theme"
 
 ---
 
-### Task 1.10: Chat and Engine Screens
+### Task 1.11: Chat and Engine Screens
 
 **Files:**
 - Create: `shared/src/commonMain/kotlin/com/personaforge/app/chat/ChatScreen.kt`
@@ -657,6 +780,15 @@ git commit -m "feat: add onboarding and theme"
     assertEquals(0.12f, c.state.value.params.minP)
     assertFalse(c.state.value.minPSupported)
 }
+
+@Test fun gpu_layers_default_to_all_and_cpu_is_explicit() = runTest {
+    val c = controller()
+    assertEquals(-1, c.state.value.params.gpuLayers)
+    c.updateParams(gpuLayers = 0)
+    assertEquals(0, c.state.value.params.gpuLayers)
+    assertTrue(c.state.value.requiresReload)
+    assertTrue(c.state.value.cpuExplicit)
+}
 ```
 
 - [ ] **Step 2: Run to verify failure**
@@ -668,12 +800,12 @@ Expected: FAIL.
 
 Chat screen: message list (user right/accent border, companion left/raised, scene full-width rule), streaming bubble with a caret, Stop button while streaming, error banner, input with Send (Enter sends, Shift+Enter newline on desktop), and a model-missing banner. Auto-scroll to the last exchange.
 
-Engine screen: installed model card, load/unload, preset chips (Balanced/Creative/Strict), sliders for temperature/minP/topP/repeat with PRD ranges, context chips 2048–16384, and stats row `First token 0.82s · 14.2 tok/s`. Min-P is a disabled slider whose caption reads “Not supported by Llamatik 2.6.0; value is saved for future engines.” Changing any slider sets preset `custom`, persists `params.json`, and calls `updateGenerateParams` only when a model is loaded. Loading a model calls `LlamatikEngine.load(modelPath, params)`.
+Engine screen: installed model card, load/unload, preset chips (Balanced/Creative/Strict), sliders for temperature/minP/topP/repeat with PRD ranges, context chips 2048–16384, a **GPU layers** control with two values — **All layers (-1)** (default) and **CPU only (0)** — and a stats row `First token 0.82s · 14.2 tok/s`. Show `GPU layers: All` in the loaded-model card; selecting CPU sets a persistent `CPU only` warning. Min-P is a disabled slider whose caption reads “Not supported by Llamatik 2.6.0; value is saved for future engines.” Changing any slider sets preset `custom`, persists `params.json`, and calls `updateGenerateParams` only when a model is loaded; changing `gpuLayers` sets `requiresReload = true` and prompts a reload. Loading a model calls `LlamatikEngine.load(modelPath, params)` with `gpuLayers` from state.
 
 - [ ] **Step 4: Verify pass + manual streaming**
 
 Run: `./gradlew :shared:jvmTest :desktopApp:run`
-Expected: PASS; on desktop download/load a model, send a message, see tokens, Stop works, Engine shows stats.
+Expected: PASS; on desktop download/load a model, send a message, see tokens, Stop works, Engine shows stats. With `GPU layers: All`, the native log shows Metal on macOS; loading succeeds and TTFT is recorded. Do not accept a run where the log shows only the CPU backend.
 
 - [ ] **Step 5: Commit**
 
@@ -684,18 +816,18 @@ git commit -m "feat: add chat and engine screens"
 
 ---
 
-### Task 1.11: Packaging, CI, and Gate 1
+### Task 1.12: Packaging, CI, and Gate 1
 
 **Files:**
 - Modify: `desktopApp/build.gradle.kts`, `androidApp/build.gradle.kts`, `shared/build.gradle.kts`
 - Create: `androidApp/src/main/res/values/strings.xml`, `androidApp/src/main/res/mipmap-anydpi-v26/ic_launcher.xml`
 - Create: `.github/workflows/ci.yml`
-- Create: `docs/superpowers/notes/2026-12-10-phase-1-benchmark.md`
+- Create: `docs/superpowers/notes/2026-12-11-phase-1-benchmark.md`
 - Test: `shared/src/jvmTest/kotlin/com/personaforge/app/AppConfigTest.kt`
 
 **Interfaces:**
 - Consumes: everything in Phase 1.
-- Produces: `:desktopApp` DMG/MSI/DEB, Android debug APKs, CI artifacts, recorded KPI numbers.
+- Produces: `:desktopApp` DMG/MSI/DEB, Android debug APKs built against the GPU Llamatik source, CI artifacts, recorded KPI numbers and backend log lines.
 
 - [ ] **Step 1: Write the failing test**
 
@@ -712,18 +844,28 @@ Expected: FAIL only if `AppConfig` is missing; otherwise this is the regression 
 
 - [ ] **Step 3: Configure distribution and CI**
 
-Desktop: `nativeDistributions { targetFormats(Dmg, Msi, Deb); packageName = "PersonaForge"; packageVersion = "0.1.0"; description = "Private on-device AI roleplay"; vendor = "PersonaForge" }`. Add `linux { packageName = "personaforge" }`, `windows { menuGroup = "PersonaForge" }` only where valid.
+Desktop: `nativeDistributions { targetFormats(Dmg, Msi, Deb); packageName = "PersonaForge"; packageVersion = "0.1.0"; description = "Private on-device AI roleplay"; vendor = "PersonaForge" }`. Add `linux { packageName = "personaforge" }`, `windows { menuGroup = "PersonaForge" }` only where valid. macOS desktop uses the official Metal-enabled Llamatik JVM artifact; Linux desktop uses the official JAR's Vulkan variants; Windows desktop uses a CUDA build.
 
 Android: flavor `playstore` applicationId `com.personaforge.app`, flavor `direct` applicationId `com.personaforge.unbound`; `buildConfigField("String", "FLAVOR", "\"playstore\"")` / `"direct"`; `MainActivity` reads it. Keep `isMinifyEnabled = false` in this phase; R8 and keep rules are Phase 4.
 
-CI jobs: `test` (ubuntu, `:core:jvmTest :shared:jvmTest`), `android` (ubuntu, assemble both debug flavors), `desktop-macos` (`packageDmg`), `desktop-windows` (`packageMsi`), `desktop-linux` (`packageDeb`). Use `actions/setup-java@v4` (temurin 21), `android-actions/setup-android@v3`, install `platforms;android-37.0` with `--channel=3`, cache Gradle, upload artifacts.
+CI jobs: `test` (ubuntu, `:core:jvmTest :shared:jvmTest`), `android` (ubuntu; install SDK 37, run `scripts/build-llamatik-gpu.sh`, verify GPU symbols, then assemble both debug flavors with `LLAMATIK_CMAKE_ARGS="-DGGML_VULKAN=ON"` and `-Ppersonaforge.llamatikSource=build/llamatik-src`), `desktop-macos` (`packageDmg`, official Metal artifact), `desktop-linux` (`packageDeb`, official JAR's Vulkan variants), `desktop-windows` (`packageMsi`, CUDA build). Use `actions/setup-java@v4` (temurin 21), `android-actions/setup-android@v3`, install `platforms;android-37.0` with `--channel=3`, cache Gradle and `build/llamatik-src`, upload artifacts.
 
-Record benchmark numbers from the real run in `docs/superpowers/notes/2026-12-10-phase-1-benchmark.md`: device, OS, model id, TTFT, tok/s, peak RAM if available.
+Record benchmark numbers and backend proof from the real run in `docs/superpowers/notes/2026-12-11-phase-1-benchmark.md`: device, OS, model id, `gpuLayers`, native backend log line, TTFT, tok/s, peak RAM if available.
 
 - [ ] **Step 4: Verify Gate 1**
 
-Run: `./gradlew :core:jvmTest :shared:jvmTest :androidApp:assemblePlaystoreDebug :androidApp:assembleDirectDebug :desktopApp:packageDistributionForCurrentOS`
-Then perform the Gate 1 download-kill/resume and checksum checks in the master plan.
+Run:
+
+```bash
+./gradlew :core:jvmTest :shared:jvmTest
+bash scripts/verify-llamatik-gpu.sh
+LLAMATIK_CMAKE_ARGS="-DGGML_VULKAN=ON" ./gradlew \
+  :androidApp:assemblePlaystoreDebug :androidApp:assembleDirectDebug \
+  -Ppersonaforge.llamatikSource=build/llamatik-src
+./gradlew :desktopApp:packageDistributionForCurrentOS
+```
+
+Then perform the Gate 1 GPU checks in the master plan: `gpuLayers = -1` on both targets, Metal log on macOS, Vulkan log in Android `logcat`, and the download-kill/resume + checksum checks. A CPU-only run does not pass.
 
 - [ ] **Step 5: Commit**
 
