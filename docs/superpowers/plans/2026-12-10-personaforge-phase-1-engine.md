@@ -226,7 +226,7 @@ git commit -m "feat(core): add model tiers and engine contracts"
 - Consumes: `ModelSpec`, `ModelTier`.
 - Produces: `object ModelCatalog { val all: List<ModelSpec>; fun forTier(tier): List<ModelSpec>; fun byId(id): ModelSpec? }`.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```kotlin
 @Test fun catalog_covers_all_tiers_with_checksums() {
@@ -239,12 +239,12 @@ git commit -m "feat(core): add model tiers and engine contracts"
 }
 ```
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `./gradlew :core:jvmTest --tests "com.personaforge.core.model.ModelCatalogTest"`
 Expected: FAIL, `ModelCatalog` unresolved.
 
-- [ ] **Step 3: Implement the catalog**
+- [x] **Step 3: Implement the catalog**
 
 Use these exact entries (metadata fetched from Hugging Face on 2026-12-10):
 
@@ -256,12 +256,12 @@ Use these exact entries (metadata fetched from Hugging Face on 2026-12-10):
 
 URLs: `https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF/resolve/main/<file>`, `https://huggingface.co/bartowski/Mistral-7B-Instruct-v0.3-GGUF/resolve/main/<file>`, `https://huggingface.co/bartowski/Mistral-Nemo-Instruct-2407-GGUF/resolve/main/<file>`. License names: `Apache-2.0` for all three; license URLs point at each HF repo's `LICENSE`.
 
-- [ ] **Step 4: Verify pass**
+- [x] **Step 4: Verify pass**
 
 Run: `./gradlew :core:jvmTest --tests "com.personaforge.core.model.ModelCatalogTest"`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add core/src
