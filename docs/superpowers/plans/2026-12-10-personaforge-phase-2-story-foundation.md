@@ -164,7 +164,7 @@ git commit -m "feat(core): add six campaigns and story factory"
 - Consumes: `CompanionCard`, `CompanionVoice`, `Bond`, `ContentRating`, `Pronouns`.
 - Produces: `CompanionCardCodec.decode(json, idFactory): Result<CompanionCard>`, `.encode(card): String`; `PngCardCodec.read(bytes): Result<CompanionCard>`, `.write(png, card): ByteArray`; `DefaultCompanionCard` fallbacks.
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 ```kotlin
 @Test fun reads_flat_prd_card_and_fills_defaults() {
@@ -184,23 +184,23 @@ git commit -m "feat(core): add six campaigns and story factory"
 }
 ```
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `./gradlew :shared:jvmTest --tests "com.personaforge.app.card.CompanionCardCodecTest"`
 Expected: FAIL.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 Flat schema per PRD §3.8 plus SillyTavern V2 import: if `spec == "chara_card_v2"` read `data.name/description/personality/scenario/first_mes/mes_example` and synthesize voice defaults. Sanitize with the prototype caps (`name` 40 required, scenario 300, voice 400, archetype 40, location 60, outfit 40, mood 30); clamp bond 0..100; reject oversized input > 1 MiB. Assign `idFactory()` only when no valid `custom-` id exists.
 
 PNG: parse signature + chunks (`length` big-endian, type, data, CRC32). Read `tEXt` with keyword `chara`, decode base64 JSON (UTF-8, optional NUL separator). Write: insert a `tEXt` chunk after `IHDR`, recompute CRC32 with a small common Kotlin table; preserve all other chunks byte-for-byte. Export uses the flat JSON encoding.
 
-- [ ] **Step 4: Verify pass**
+- [x] **Step 4: Verify pass**
 
 Run: `./gradlew :shared:jvmTest --tests "com.personaforge.app.card.CompanionCardCodecTest"`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add shared/src
