@@ -1,0 +1,17 @@
+CREATE TABLE installed_model (
+  id TEXT NOT NULL PRIMARY KEY,
+  path TEXT NOT NULL,
+  installed_at INTEGER NOT NULL
+);
+
+upsert:
+INSERT OR REPLACE INTO installed_model(id, path, installed_at) VALUES (?, ?, ?);
+
+selectAll:
+SELECT * FROM installed_model;
+
+selectById:
+SELECT * FROM installed_model WHERE id = ?;
+
+deleteById:
+DELETE FROM installed_model WHERE id = ?;

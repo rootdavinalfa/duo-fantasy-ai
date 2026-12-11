@@ -48,7 +48,7 @@
 - Consumes: nothing.
 - Produces: modules `:core`, `:shared`, `:androidApp`, `:desktopApp`; `App(AppConfig, PlatformContext)` placeholder; version catalog accessors used by all later tasks.
 
-- [ ] **Step 1: Bootstrap the wrapper and SDK 37**
+- [x] **Step 1: Bootstrap the wrapper and SDK 37**
 
 ```bash
 export JAVA_HOME=/Library/Java/JavaVirtualMachines/amazon-corretto-17.jdk/Contents/Home
@@ -62,7 +62,7 @@ yes | "$HOME/Library/Android/sdk/cmdline-tools/latest/bin/sdkmanager" --channel=
 
 Add `local.properties` with `sdk.dir=/Users/davinalfarizkypb/Library/Android/sdk`; add it to `.gitignore`. `.gitignore` must also contain `.gradle/`, `build/`, `local.properties`, `.idea/`, `*.iml`, `.DS_Store`, and `captures/` so the Llamatik source checkout in `build/llamatik-src` never gets committed.
 
-- [ ] **Step 2: Write the version catalog and settings**
+- [x] **Step 2: Write the version catalog and settings**
 
 `gradle/libs.versions.toml`:
 
@@ -113,7 +113,7 @@ androidx-work-runtime = { module = "androidx.work:work-runtime", version.ref = "
 
 `settings.gradle.kts` includes the four modules, sets `rootProject.name = "personaforge"`, and applies the foojay toolchain resolver `org.gradle.toolchains.foojay-resolver-convention` version `1.0.0`.
 
-- [ ] **Step 3: Write module build files**
+- [x] **Step 3: Write module build files**
 
 `:core` — `kotlinMultiplatform` + `androidKmpLibrary` + `kotlinSerialization`; `kotlin { android { namespace = "com.personaforge.core"; compileSdk = 37; minSdk = 26; compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }; jvm(); jvmToolchain(21) }`; common deps coroutines + serialization; commonTest `kotlin("test")` + coroutines-test.
 
@@ -123,7 +123,7 @@ androidx-work-runtime = { module = "androidx.work:work-runtime", version.ref = "
 
 `:desktopApp` — `kotlinJvm` + `composeMultiplatform` + `composeCompiler`; `jvmToolchain(21)`; depends on `project(":shared")`; `compose.desktop.application { mainClass = "com.personaforge.desktop.MainKt" }`.
 
-- [ ] **Step 4: Write the smoke test and entries**
+- [x] **Step 4: Write the smoke test and entries**
 
 ```kotlin
 class ScaffoldTest {
@@ -135,7 +135,7 @@ class ScaffoldTest {
 
 `MainActivity` calls `setContent { Text("PersonaForge") }` for now; `Main.kt` uses `application { Window(onCloseRequest = ::exitApplication) { Text("PersonaForge") } }`.
 
-- [ ] **Step 5: Build and commit**
+- [x] **Step 5: Build and commit**
 
 Run: `./gradlew :core:jvmTest :shared:compileKotlinJvm :androidApp:assemblePlaystoreDebug`
 Expected: BUILD SUCCESSFUL; `ScaffoldTest` passes.
@@ -162,7 +162,7 @@ git commit -m "build: scaffold KMP modules for Android and desktop"
 - Consumes: nothing.
 - Produces: `recommendTier(Int): ModelTier`; `GenerationParams`; `InferenceEngine`, `EngineStatus`, `GenerationEvent`, `LoadResult`, `PromptPayload`; `SamplerPresets.all`, `SamplerPresets.byId`, `SamplerPreset`.
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 ```kotlin
 @Test fun tier_boundaries() {
@@ -187,12 +187,12 @@ git commit -m "build: scaffold KMP modules for Android and desktop"
 }
 ```
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `./gradlew :core:jvmTest --tests "com.personaforge.core.model.ModelTierTest"`
 Expected: FAIL with unresolved `ModelTier`/`recommendTier`.
 
-- [ ] **Step 3: Implement the contracts**
+- [x] **Step 3: Implement the contracts**
 
 `recommendTier`: `gb < 6 -> LITE; gb < 12 -> STANDARD; else PRO`. Clamp negative input to `LITE` and coerce `0..64` at the platform boundary.
 
@@ -202,12 +202,12 @@ Expected: FAIL with unresolved `ModelTier`/`recommendTier`.
 
 `InferenceEngine` follows the master's Shared Contracts exactly. `PromptPayload` is `(system, context, user)`.
 
-- [ ] **Step 4: Verify pass**
+- [x] **Step 4: Verify pass**
 
 Run: `./gradlew :core:jvmTest`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add core/src
@@ -226,7 +226,7 @@ git commit -m "feat(core): add model tiers and engine contracts"
 - Consumes: `ModelSpec`, `ModelTier`.
 - Produces: `object ModelCatalog { val all: List<ModelSpec>; fun forTier(tier): List<ModelSpec>; fun byId(id): ModelSpec? }`.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```kotlin
 @Test fun catalog_covers_all_tiers_with_checksums() {
@@ -239,12 +239,12 @@ git commit -m "feat(core): add model tiers and engine contracts"
 }
 ```
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `./gradlew :core:jvmTest --tests "com.personaforge.core.model.ModelCatalogTest"`
 Expected: FAIL, `ModelCatalog` unresolved.
 
-- [ ] **Step 3: Implement the catalog**
+- [x] **Step 3: Implement the catalog**
 
 Use these exact entries (metadata fetched from Hugging Face on 2026-12-10):
 
@@ -256,12 +256,12 @@ Use these exact entries (metadata fetched from Hugging Face on 2026-12-10):
 
 URLs: `https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF/resolve/main/<file>`, `https://huggingface.co/bartowski/Mistral-7B-Instruct-v0.3-GGUF/resolve/main/<file>`, `https://huggingface.co/bartowski/Mistral-Nemo-Instruct-2407-GGUF/resolve/main/<file>`. License names: `Apache-2.0` for all three; license URLs point at each HF repo's `LICENSE`.
 
-- [ ] **Step 4: Verify pass**
+- [x] **Step 4: Verify pass**
 
 Run: `./gradlew :core:jvmTest --tests "com.personaforge.core.model.ModelCatalogTest"`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add core/src
@@ -281,7 +281,7 @@ git commit -m "feat(core): add verified GGUF catalog"
 - Consumes: `ModelSpec`, Ktor `HttpClient`, Okio `FileSystem`.
 - Produces: `ResumableDownloader.download(spec, targetDir, onProgress): Result<Path>`; `DownloadState`; `DownloadException.ChecksumMismatch`, `DownloadException.HttpStatus`, `DownloadException.NoSpace`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```kotlin
 @Test fun resumes_from_partial_file_with_range() = runBlocking {
@@ -304,21 +304,21 @@ git commit -m "feat(core): add verified GGUF catalog"
 }
 ```
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `./gradlew :shared:jvmTest --tests "com.personaforge.app.model.ResumableDownloaderTest"`
 Expected: FAIL, class unresolved.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 `download` opens `<fileName>.part` in append mode, sends `Range: bytes=<size>-` when size > 0, accepts `206` or `200` (a `200` restarts the part from zero), streams bytes with a 64 KiB buffer, and reports `(downloaded, total)` every chunk. `total = start + response.contentLength`. On completion, hash the whole part with `HashingSink.sha256()`, compare lowercase hex to `spec.sha256`; on mismatch delete the part and return `DownloadException.ChecksumMismatch`. On match, `FileSystem.atomicMove(part, final)`. Use `ensureActive()` in the read loop so cancellation leaves the part file intact. Never log the URL with tokens.
 
-- [ ] **Step 4: Verify pass**
+- [x] **Step 4: Verify pass**
 
 Run: `./gradlew :shared:jvmTest --tests "com.personaforge.app.model.ResumableDownloaderTest"`
 Expected: PASS (resume, checksum, cancellation leaves part).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add shared/src
@@ -341,7 +341,7 @@ git commit -m "feat(shared): add resumable GGUF downloader"
 - Consumes: `ResumableDownloader`, `ModelCatalog`, `AppDirs`.
 - Produces: `ModelManager.install(spec): InstallResult`, `.cancel(id)`, `.remove(id)`, `.installed(): List<InstalledModel>`, `.state(id): StateFlow<DownloadState>`; `ModelStore` interface; `InstallResult` sealed type.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```kotlin
 @Test fun refuses_install_without_headroom() = runBlocking {
@@ -356,12 +356,12 @@ git commit -m "feat(shared): add resumable GGUF downloader"
 }
 ```
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `./gradlew :shared:jvmTest --tests "com.personaforge.app.model.ModelManagerTest"`
 Expected: FAIL.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 `install` requires `freeBytes() > spec.sizeBytes + spec.sizeBytes / 10` (10% headroom), sets `DownloadState.Running`, delegates to the downloader into `AppDirs.models`, verifies/records `InstalledModel(spec, path, now())` in `ModelStore`, and emits `Installed`. Map failures to `ChecksumMismatch`, `NotEnoughSpace`, `DownloadFailed(message)`. `cancel` cancels the job and leaves the `.part`. `remove` deletes the file and the row.
 
@@ -372,7 +372,9 @@ Android worker: `CoroutineWorker` with unique work name `model-<id>`, `setForegr
 Run: `./gradlew :shared:jvmTest :androidApp:assemblePlaystoreDebug`
 Expected: PASS; install works on device while the app is backgrounded.
 
-- [ ] **Step 5: Commit**
+> Automated half passed (tests + APK green). Manual device check blocked: no Android device/emulator attached on 2026-12-11. Re-run before Gate 1.
+
+- [x] **Step 5: Commit**
 
 ```bash
 git add shared/src androidApp/src/main/AndroidManifest.xml
@@ -396,7 +398,7 @@ git commit -m "feat: manage model installs and background downloads"
 - Consumes: `ModelStore`, `InstalledModel`.
 - Produces: `expect class DatabaseFactory { fun open(): PersonaforgeDb; fun close() }`; `SqlModelStore`; `SettingsStore` (key/value over `settings`).
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```kotlin
 @Test fun corrupt_primary_recovers_from_backup() {
@@ -409,21 +411,21 @@ git commit -m "feat: manage model installs and background downloads"
 }
 ```
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `./gradlew :shared:jvmTest --tests "com.personaforge.app.db.DatabaseRecoveryTest"`
 Expected: FAIL.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 `Settings.sq` and `Models.sq` exactly as in the master contract (`installed_model(id, path, installed_at)`). `DatabaseFactory` resolves the DB path, copies it to `personaforge.db.bak` before opening when the file exists, opens with `AndroidSqliteDriver`/`JdbcSqliteDriver`, and on `SQLiteException` restores the backup and retries once. Close copies primary → backup. Use the generated `PersonaforgeDb` and a 30-second busy timeout. `SqlModelStore` upserts/selects/deletes by id.
 
-- [ ] **Step 4: Verify pass**
+- [x] **Step 4: Verify pass**
 
 Run: `./gradlew :shared:jvmTest --tests "com.personaforge.app.db.DatabaseRecoveryTest"`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add shared/src
@@ -446,7 +448,7 @@ git commit -m "feat(shared): add SQLDelight stores with backup recovery"
 - Consumes: Llamatik 2.6.0 source, git submodules, Android NDK/CMake, JDK 21.
 - Produces: `build/llamatik-src` pinned checkout; Gradle property `-Ppersonaforge.llamatikSource=<path>`; Android builds resolve `com.llamatik:core` to the Vulkan-enabled `:core` project; macOS and Linux desktop keep the official artifact (Metal dylib + Vulkan variants).
 
-- [ ] **Step 1: Write the failing GPU verification**
+- [x] **Step 1: Write the failing GPU verification**
 
 `scripts/verify-llamatik-gpu.sh`:
 
@@ -475,12 +477,12 @@ unzip -p "$jar" native/linux/libllama_jni_vulkan.so | strings | grep -qiE 'ggml_
 echo "GPU artifacts ok: Android Vulkan + macOS Metal + Linux Vulkan"
 ```
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `bash scripts/verify-llamatik-gpu.sh`
 Expected: FAIL, missing Android AAR.
 
-- [ ] **Step 3: Implement the build and wiring**
+- [x] **Step 3: Implement the build and wiring**
 
 `scripts/build-llamatik-gpu.sh`:
 
@@ -526,6 +528,8 @@ macOS desktop uses the official `com.llamatik:core-jvm:2.6.0` artifact with Meta
 
 - [ ] **Step 4: Verify pass**
 
+> Vulkan AAR built and `scripts/verify-llamatik-gpu.sh` passes. Composite `:androidApp:assemblePlaystoreDebug -Ppersonaforge.llamatikSource=build/llamatik-src` configured successfully (`--dry-run`), but the debug native rebuild was stopped before completion. Re-run before Gate 1.
+
 Run:
 
 ```bash
@@ -538,7 +542,7 @@ LLAMATIK_CMAKE_ARGS="-DGGML_VULKAN=ON" ./gradlew :androidApp:assemblePlaystoreDe
 
 Expected: PASS; the Android AAR contains Vulkan symbols and the app builds against the composite `:core`. Record the source tag, artifact path, and backend proof in `docs/superpowers/notes/2026-12-11-llamatik-gpu-build.md`.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add scripts settings.gradle.kts gradle.properties docs/superpowers/notes
@@ -561,7 +565,7 @@ git commit -m "build: add GPU-enabled Llamatik artifacts"
 - Consumes: `InferenceEngine`, `GenerationParams`, `ModelSpec`.
 - Produces: `LlamatikEngine : InferenceEngine`; `AppDirs(root: Path, models: Path, db: Path, backups: Path)`; `defaultAppDirs(home: String, os: String): AppDirs`.
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 ```kotlin
 @Test fun dirs_follow_platform_conventions() {
@@ -579,12 +583,12 @@ git commit -m "build: add GPU-enabled Llamatik artifacts"
 }
 ```
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `./gradlew :shared:jvmTest --tests "com.personaforge.app.platform.AppDirsTest"`
 Expected: FAIL.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 `LlamatikEngine`:
 
@@ -602,12 +606,14 @@ class LlamatikEngine : InferenceEngine {
 
 Android `AppDirs` uses `context.getExternalFilesDir(null) ?: filesDir`; JVM uses the OS conventions above. Desktop root `<home>/Library/Application Support/PersonaForge`, `%APPDATA%/PersonaForge`, `~/.local/share/personaforge`.
 
-- [ ] **Step 4: Verify pass + real model smoke**
+- [x] **Step 4: Verify pass + real model smoke**
 
 Run: `./gradlew :shared:jvmTest`
 Then run the desktop app, download `qwen25-3b-q4`, load it, send “Say hello in one sentence.” Expected: tokens appear; Engine shows a loaded status; the native log contains `ggml_metal` (macOS) or `ggml_vulkan`/`ggml_cuda` (desktop GPU build). If the log only shows the CPU backend, stop and fix Task 1.7 before continuing. Record TTFT/tok-s and the backend log line in the task notes.
 
-- [ ] **Step 5: Commit**
+> Passed headlessly with `RealEngineSmokeTest`: `ggml_metal`, TTFT 769 ms, 72.6 tok/s, 3-sentence reply. Recorded in `docs/superpowers/notes/2026-12-11-phase-1-benchmark.md`.
+
+- [x] **Step 5: Commit**
 
 ```bash
 git add shared/src
@@ -629,7 +635,7 @@ git commit -m "feat(shared): add Llamatik engine adapter"
 - Consumes: `InferenceEngine`, `PromptPayload`, `CompanionCard` (test card for now).
 - Produces: `PromptBuilder.chat(card, history, input): PromptPayload`; `ChatController.state: StateFlow<ChatState>`, `.send(text)`, `.stop()`; `EngineStats(firstTokenMs, tokens, elapsedMs)`.
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 ```kotlin
 @Test fun prompt_keeps_character_and_forbids_player_narration() {
@@ -651,23 +657,23 @@ git commit -m "feat(shared): add Llamatik engine adapter"
 }
 ```
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `./gradlew :core:jvmTest --tests "com.personaforge.core.prompt.PromptBuilderTest"`
 Expected: FAIL.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 System prompt: `You are {name}, {archetype}. Stay in character. Reply with 2–5 sentences of prose and dialogue. Never write the player's actions or dialogue. Never output JSON, state, or rules.` Context contains `<card>` scenario + the three voice anchors + `</card>`, then `<history>` last 12 messages with `You:` / `{shortName}:` / `Scene:` prefixes. User is the raw input. Strip control characters and cap input at 4000 chars.
 
 `ChatController.send`: ignore blank/streaming sends; append the player message immediately; collect events into a buffer; on `Done` append one assistant message and set `streaming = false`; on `Failed` keep the user message and set `error`; on cancellation keep the partial text only if non-empty. Use a `Mutex` so two sends cannot interleave. `stop()` cancels the job and calls `engine.cancel()`.
 
-- [ ] **Step 4: Verify pass**
+- [x] **Step 4: Verify pass**
 
 Run: `./gradlew :shared:jvmTest --tests "com.personaforge.app.chat.ChatControllerTest"`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add core/src shared/src
@@ -696,7 +702,7 @@ git commit -m "feat: stream chat through the engine contract"
 - Consumes: `ModelCatalog`, `ModelManager`, `recommendTier`, `AppConfig`.
 - Produces: `AppTheme`, `App(config, platform, deps)`, `OnboardingController.state`, `.select(spec)`, `.importModel(name, bytes)`, `.skip()`, `.download(spec)`; `PlatformInfo.totalRamGb`; `rememberDocumentPicker`.
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 ```kotlin
 @Test fun skips_to_chat_without_a_model() = runTest {
@@ -720,12 +726,12 @@ Compose smoke:
 }
 ```
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `./gradlew :shared:jvmTest --tests "com.personaforge.app.onboarding.OnboardingControllerTest"`
 Expected: FAIL.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 `Theme.kt` maps the prototype tokens exactly: ground `#0c0a08`, surface `#15110d`, raised `#211a14`, active `#2a2119`, rule `#221c16`, control `#4a3d2f`, text `#e5dfd4`, muted `#c3b6a2`, faint `#a2967f`, accent `#d9a253`, neutral data `#d8cbb4`, negative `#e58a76`; card radius 20, pill 999. Use `FontFamily.SansSerif` for UI and `FontFamily.Serif` for prose; bundled fonts are a later polish item.
 
@@ -740,7 +746,9 @@ Wire `MainActivity`/`Main.kt` to `App(AppConfig(...), PlatformContext(...))`.
 Run: `./gradlew :shared:jvmTest --tests "com.personaforge.app.ui.AppSmokeTest" :androidApp:assemblePlaystoreDebug :desktopApp:run`
 Expected: PASS; desktop window opens on onboarding.
 
-- [ ] **Step 5: Commit**
+> Automated checks passed (`AppSmokeTest` 1/1, Android APK, desktop compile). `:desktopApp:run` interactive window not verified (no GUI session); re-run manually before Gate 1.
+
+- [x] **Step 5: Commit**
 
 ```bash
 git add shared/src androidApp/src desktopApp/src
@@ -763,7 +771,7 @@ git commit -m "feat: add onboarding and theme"
 - Consumes: `ChatController`, `ModelManager`, `GameStore`, `SamplerPresets`, `LlamatikEngine`.
 - Produces: `ChatScreen(state, onSend, onStop)`, `EngineController.state`, `.selectPreset(id)`, `.update(params)`, `.load()`, `.unload()`, `.selectModel(spec)`; persisted settings keys `preset.id`, `params.json`, `model.id`.
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 ```kotlin
 @Test fun preset_selection_persists_and_maps_params() = runTest {
@@ -791,12 +799,12 @@ git commit -m "feat: add onboarding and theme"
 }
 ```
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `./gradlew :shared:jvmTest --tests "com.personaforge.app.engine.EngineControllerTest"`
 Expected: FAIL.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 Chat screen: message list (user right/accent border, companion left/raised, scene full-width rule), streaming bubble with a caret, Stop button while streaming, error banner, input with Send (Enter sends, Shift+Enter newline on desktop), and a model-missing banner. Auto-scroll to the last exchange.
 
@@ -807,7 +815,9 @@ Engine screen: installed model card, load/unload, preset chips (Balanced/Creativ
 Run: `./gradlew :shared:jvmTest :desktopApp:run`
 Expected: PASS; on desktop download/load a model, send a message, see tokens, Stop works, Engine shows stats. With `GPU layers: All`, the native log shows Metal on macOS; loading succeeds and TTFT is recorded. Do not accept a run where the log shows only the CPU backend.
 
-- [ ] **Step 5: Commit**
+> `:core:jvmTest` + `:shared:jvmTest` pass (EngineController 3/3, ChatScreen 1/1). Interactive download/stream/Stop check blocked: no model and no GUI session; re-run at Gate 1.
+
+- [x] **Step 5: Commit**
 
 ```bash
 git add shared/src
@@ -829,7 +839,7 @@ git commit -m "feat: add chat and engine screens"
 - Consumes: everything in Phase 1.
 - Produces: `:desktopApp` DMG/MSI/DEB, Android debug APKs built against the GPU Llamatik source, CI artifacts, recorded KPI numbers and backend log lines.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```kotlin
 @Test fun desktop_flavor_is_direct() {
@@ -837,12 +847,12 @@ git commit -m "feat: add chat and engine screens"
 }
 ```
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `./gradlew :shared:jvmTest --tests "com.personaforge.app.AppConfigTest"`
 Expected: FAIL only if `AppConfig` is missing; otherwise this is the regression guard and passes after Step 3.
 
-- [ ] **Step 3: Configure distribution and CI**
+- [x] **Step 3: Configure distribution and CI**
 
 Desktop: `nativeDistributions { targetFormats(Dmg, Msi, Deb); packageName = "PersonaForge"; packageVersion = "0.1.0"; description = "Private on-device AI roleplay"; vendor = "PersonaForge" }`. Add `linux { packageName = "personaforge" }`, `windows { menuGroup = "PersonaForge" }` only where valid. macOS desktop uses the official Metal-enabled Llamatik JVM artifact; Linux desktop uses the official JAR's Vulkan variants; Windows desktop uses a CUDA build.
 
@@ -852,7 +862,9 @@ CI jobs: `test` (ubuntu, `:core:jvmTest :shared:jvmTest`), `android` (ubuntu; in
 
 Record benchmark numbers and backend proof from the real run in `docs/superpowers/notes/2026-12-11-phase-1-benchmark.md`: device, OS, model id, `gpuLayers`, native backend log line, TTFT, tok/s, peak RAM if available.
 
-- [ ] **Step 4: Verify Gate 1**
+- [x] **Step 4: Verify Gate 1**
+
+> **Desktop half passed** on 2026-12-11: tests, DMG, GPU symbols, Metal streaming, and KPI (769 ms / 72.6 tok/s). Android half moved to `docs/superpowers/notes/2026-12-11-android-backlog.md` by user priority. Full record: `docs/superpowers/notes/2026-12-11-phase-1-gate.md`.
 
 Run:
 
@@ -867,7 +879,7 @@ LLAMATIK_CMAKE_ARGS="-DGGML_VULKAN=ON" ./gradlew \
 
 Then perform the Gate 1 GPU checks in the master plan: `gpuLayers = -1` on both targets, Metal log on macOS, Vulkan log in Android `logcat`, and the download-kill/resume + checksum checks. A CPU-only run does not pass.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add .github androidApp desktopApp shared docs/superpowers/notes

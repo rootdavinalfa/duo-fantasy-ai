@@ -327,6 +327,8 @@ Gates are cumulative. Do not start Phase 2 before Phase 1's gate passes on a rea
 
 ### Gate 1
 
+> **2026-12-11 reprioritization:** the user made Desktop the active target and moved Android checks to `docs/superpowers/notes/2026-12-11-android-backlog.md`. Desktop must still pass its half of Gate 1 before Phase 2; Android must pass before any Android release.
+
 - `./gradlew :core:jvmTest :shared:jvmTest` green.
 - `./gradlew :androidApp:assemblePlaystoreDebug` and `:desktopApp:packageDistributionForCurrentOS` green.
 - `bash scripts/verify-llamatik-gpu.sh` passes: the Android AAR contains Vulkan symbols and the macOS JVM native contains Metal symbols.
