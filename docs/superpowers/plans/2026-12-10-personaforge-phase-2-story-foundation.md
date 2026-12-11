@@ -593,7 +593,7 @@ git commit -m "feat: add campaign-scoped shell and chronicle"
 - Consumes: `SeedCatalog`, `StoryboardJson`, `StoryboardValidator`, `StoryFactory`, `ClassPresets`, `CharacterSheet`.
 - Produces: `SetupSource { PREBUILT, CUSTOM, IMPORTED }`; `SetupState`; `SetupWizard.next/back/chooseTemplate/setCustom/importJson/setCharacter/chooseCompanion/start`; `SetupResult` (`Ready(state, companion)` / `Invalid(errors)`); `SetupController.start(): SetupStartResult` (`Started(storyId)` / `Generating` / `Failed(message)`).
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 ```kotlin
 @Test fun prebuilt_path_fixes_companion_and_starts() {
@@ -623,22 +623,22 @@ git commit -m "feat: add campaign-scoped shell and chronicle"
 }
 ```
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `./gradlew :core:jvmTest --tests "com.personaforge.core.setup.SetupWizardTest"`
 Expected: FAIL.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 Four ordered steps Story → Character → Companion → Begin. Story offers six prebuilt cards, a custom form (title/premise/goal/setting pack), and JSON import. Prebuilt fixes the designed companion; custom/imported allows a built-in/custom companion. Character prefills the persistent sheet (or default Rowan Vale, Fighter) and validates abilities `3..18`. Begin shows story, character, companion, sampler tone line, and “progress is saved per story”. `start()` builds the board (pack for custom/prebuilt; imported board for imports), the companion chosen, and `StoryFactory.create` with `startLocation = pack.start` for prebuilt/custom or first find for imported. `SetupController.start` saves the sheet/companion/story via `GameStore`, sets it active, and returns the new story id.
 
-- [ ] **Step 4: Verify pass**
+- [x] **Step 4: Verify pass**
 
 Run: `./gradlew :core:jvmTest --tests "com.personaforge.core.setup.SetupWizardTest"`
 Run: `./gradlew :shared:jvmTest --tests "com.personaforge.app.setup.SetupControllerTest"`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add core/src shared/src

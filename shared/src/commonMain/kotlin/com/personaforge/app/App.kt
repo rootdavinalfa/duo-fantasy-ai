@@ -25,6 +25,8 @@ import com.personaforge.app.onboarding.OnboardingController
 import com.personaforge.app.onboarding.OnboardingScreen
 import com.personaforge.app.platform.PlatformContext
 import com.personaforge.app.platform.totalRamGb
+import com.personaforge.app.setup.SetupController
+import com.personaforge.app.setup.SetupScreen
 import com.personaforge.app.ui.AppColors
 import com.personaforge.app.ui.AppShell
 import com.personaforge.app.ui.AppTheme
@@ -32,6 +34,8 @@ import com.personaforge.app.ui.Screen
 import com.personaforge.app.ui.ScreenStack
 import com.personaforge.app.ui.ShellCampaign
 import com.personaforge.core.AppConfig
+import com.personaforge.core.setup.SetupWizard
+import kotlinx.coroutines.launch
 import okio.Path.Companion.toPath
 
 @Composable
@@ -60,6 +64,9 @@ fun App(
         }
         val chronicle = remember(deps) {
             ChronicleController(deps.engine, deps.gameStore, deps.scope, deps.preset)
+        }
+        val setup = remember(deps) {
+            SetupController(deps.gameStore, SetupWizard(), deps.preset)
         }
         val engineState by engine.state.collectAsState()
         val chronicleState by chronicle.state.collectAsState()
@@ -122,7 +129,14 @@ fun App(
                     onLoad = engine::load,
                     onUnload = engine::unload,
                 )
-                Screen.Setup -> Placeholder("New campaign", "The setup wizard arrives with Task 2.10.")
+                Screen.Setup -> SetupScreen(
+                    controller = setup,
+                    onStarted = { storyId ->
+                        deps.scope.launch { chronicle.load(storyId) }
+                        stack.reset()
+                    },
+                    onCancel = { stack.pop() },
+                )
                 Screen.Stories -> Placeholder("Story manager", "Resume, switch and restart arrive with Task 2.12.")
                 Screen.Companions -> Placeholder("Companions", "The roster and creator arrive with Task 2.13.")
                 Screen.Character -> Placeholder("Character sheet", "The persistent sheet arrives with Task 2.11.")
