@@ -1,6 +1,8 @@
 # Phase 4 — Dual Flavors, Safety, Billing, and Release Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use `superpowers:subagent-driven-development` (recommended) or `superpowers:executing-plans`. Steps use checkbox syntax.
+>
+> **Tracking:** Read `AGENTS.md` first. As each step passes, change its `- [ ]` to `- [x]` in this file and include that edit in the same commit. Never tick a step without running its verification.
 
 **Goal:** Ship two compliant builds from one codebase: `playstore` (SFW content, locked safety filter, report action, age gate, RevenueCat billing) and `direct` (mature companions, external catalog, one-click uncensored models, Ed25519 lifetime license). Add release CI and store paperwork.
 

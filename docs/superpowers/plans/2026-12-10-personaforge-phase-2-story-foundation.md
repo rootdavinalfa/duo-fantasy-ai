@@ -1,6 +1,8 @@
 # Phase 2 — Player, Companion, and Story Foundation Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use `superpowers:subagent-driven-development` (recommended) or `superpowers:executing-plans`. Steps use checkbox syntax.
+>
+> **Tracking:** Read `AGENTS.md` first. As each step passes, change its `- [ ]` to `- [x]` in this file and include that edit in the same commit. Never tick a step without running its verification.
 
 **Goal:** Turn the Phase 1 chat shell into the full PRD game loop: persistent D&D sheet, six campaigns, companion roster/creator/import, setup wizard, deterministic quest/key-item state machine, campaign-scoped navigation, per-story saves, restart/switch/resume, and prototype v4 import.
 

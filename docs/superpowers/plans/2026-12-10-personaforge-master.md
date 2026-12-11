@@ -1,6 +1,6 @@
 # PersonaForge Implementation Plan (Master)
 
-> **For agentic workers:** This master plan is not itself a task list. Execute the four phase plans in order, one task at a time, using `superpowers:subagent-driven-development` or `superpowers:executing-plans`. Every task step is a checkbox (`- [ ]`).
+> **For agentic workers:** This master plan is not itself a task list. Read `AGENTS.md` first. Execute the four phase plans in order, one task at a time, using `superpowers:subagent-driven-development` or `superpowers:executing-plans`. Every task step is a checkbox (`- [ ]`); when a step passes, tick it in the phase plan and include that edit in the same commit.
 
 **Goal:** Turn the PersonaForge PRD v1.3 into a shipping Kotlin Multiplatform app for Android and Desktop, with on-device inference, a deterministic story RPG, memory, dual distribution flavors, and offline entitlements.
 
@@ -16,6 +16,17 @@
 2. `docs/superpowers/plans/2026-12-10-personaforge-phase-2-story-foundation.md`
 3. `docs/superpowers/plans/2026-12-10-personaforge-phase-3-story-llm-memory.md`
 4. `docs/superpowers/plans/2026-12-10-personaforge-phase-4-flavors-billing.md`
+
+## Task Tracking
+
+Plan checkboxes are the audit trail, not decoration.
+
+- Read `AGENTS.md` before starting any task.
+- After a step passes, change its `- [ ]` to `- [x]` in the same phase plan and include that edit in the task's commit.
+- The commit examples list only code paths; stage the phase plan file too so the ticked boxes travel with the code.
+- Never tick a step without running the verification named in that step. If it cannot run, leave it unchecked and record why in the gate note.
+- If implementation changes a decision, edit the plan first, then the code; keep the plan and the repository identical.
+- One commit per task; do not bundle tasks or leave ticked boxes uncommitted.
 
 ---
 

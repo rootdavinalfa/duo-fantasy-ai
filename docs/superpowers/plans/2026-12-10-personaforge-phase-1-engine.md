@@ -1,6 +1,8 @@
 # Phase 1 — KMP + Llamatik Engine Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use `superpowers:subagent-driven-development` (recommended) or `superpowers:executing-plans` to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax.
+>
+> **Tracking:** Read `AGENTS.md` first. As each step passes, change its `- [ ]` to `- [x]` in this file and include that edit in the same commit. Never tick a step without running its verification.
 
 **Goal:** A buildable Android + Desktop app that downloads/imports a GGUF, loads it with Llamatik, streams a chat reply, persists the model and sampler settings, and produces installers.
 

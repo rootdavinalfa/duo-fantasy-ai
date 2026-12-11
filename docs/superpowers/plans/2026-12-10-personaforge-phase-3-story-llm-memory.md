@@ -1,6 +1,8 @@
 # Phase 3 — Story LLM, Memory, Branching, and LAN Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use `superpowers:subagent-driven-development` (recommended) or `superpowers:executing-plans`. Steps use checkbox syntax.
+>
+> **Tracking:** Read `AGENTS.md` first. As each step passes, change its `- [ ]` to `- [x]` in this file and include that edit in the same commit. Never tick a step without running its verification.
 
 **Goal:** Replace pack-composed custom stories with validated LLM storyboards, keep long campaigns coherent with rolling summaries and lorebooks, support regenerate/rewind/branch without double rewards, and stream inference from the desktop GPU to the phone over LAN with pairing.
 
