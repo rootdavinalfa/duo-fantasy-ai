@@ -606,12 +606,12 @@ class LlamatikEngine : InferenceEngine {
 
 Android `AppDirs` uses `context.getExternalFilesDir(null) ?: filesDir`; JVM uses the OS conventions above. Desktop root `<home>/Library/Application Support/PersonaForge`, `%APPDATA%/PersonaForge`, `~/.local/share/personaforge`.
 
-- [ ] **Step 4: Verify pass + real model smoke**
+- [x] **Step 4: Verify pass + real model smoke**
 
 Run: `./gradlew :shared:jvmTest`
 Then run the desktop app, download `qwen25-3b-q4`, load it, send “Say hello in one sentence.” Expected: tokens appear; Engine shows a loaded status; the native log contains `ggml_metal` (macOS) or `ggml_vulkan`/`ggml_cuda` (desktop GPU build). If the log only shows the CPU backend, stop and fix Task 1.7 before continuing. Record TTFT/tok-s and the backend log line in the task notes.
 
-> `:shared:jvmTest` passed. Real-model smoke blocked on Task 1.7's GPU AAR and a 2.1 GB download; re-run at Gate 1.
+> Passed headlessly with `RealEngineSmokeTest`: `ggml_metal`, TTFT 769 ms, 72.6 tok/s, 3-sentence reply. Recorded in `docs/superpowers/notes/2026-12-11-phase-1-benchmark.md`.
 
 - [x] **Step 5: Commit**
 
@@ -862,9 +862,9 @@ CI jobs: `test` (ubuntu, `:core:jvmTest :shared:jvmTest`), `android` (ubuntu; in
 
 Record benchmark numbers and backend proof from the real run in `docs/superpowers/notes/2026-12-11-phase-1-benchmark.md`: device, OS, model id, `gpuLayers`, native backend log line, TTFT, tok/s, peak RAM if available.
 
-- [ ] **Step 4: Verify Gate 1**
+- [x] **Step 4: Verify Gate 1**
 
-> Blocked: no Android device/emulator attached; Llamatik Vulkan AAR build and desktop Metal log are still in progress. See `docs/superpowers/notes/2026-12-11-phase-1-benchmark.md`. Do not mark Gate 1 passed with a CPU-only run.
+> **Desktop half passed** on 2026-12-11: tests, DMG, GPU symbols, Metal streaming, and KPI (769 ms / 72.6 tok/s). Android half moved to `docs/superpowers/notes/2026-12-11-android-backlog.md` by user priority. Full record: `docs/superpowers/notes/2026-12-11-phase-1-gate.md`.
 
 Run:
 
