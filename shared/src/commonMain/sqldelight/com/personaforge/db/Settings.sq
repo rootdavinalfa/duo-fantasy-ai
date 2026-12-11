@@ -1,0 +1,10 @@
+CREATE TABLE settings (
+  key TEXT NOT NULL PRIMARY KEY,
+  value TEXT NOT NULL
+);
+
+upsert:
+INSERT OR REPLACE INTO settings(key, value) VALUES (?, ?);
+
+selectValue:
+SELECT value FROM settings WHERE key = ?;

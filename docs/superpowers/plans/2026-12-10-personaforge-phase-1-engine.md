@@ -398,7 +398,7 @@ git commit -m "feat: manage model installs and background downloads"
 - Consumes: `ModelStore`, `InstalledModel`.
 - Produces: `expect class DatabaseFactory { fun open(): PersonaforgeDb; fun close() }`; `SqlModelStore`; `SettingsStore` (key/value over `settings`).
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```kotlin
 @Test fun corrupt_primary_recovers_from_backup() {
@@ -411,21 +411,21 @@ git commit -m "feat: manage model installs and background downloads"
 }
 ```
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `./gradlew :shared:jvmTest --tests "com.personaforge.app.db.DatabaseRecoveryTest"`
 Expected: FAIL.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 `Settings.sq` and `Models.sq` exactly as in the master contract (`installed_model(id, path, installed_at)`). `DatabaseFactory` resolves the DB path, copies it to `personaforge.db.bak` before opening when the file exists, opens with `AndroidSqliteDriver`/`JdbcSqliteDriver`, and on `SQLiteException` restores the backup and retries once. Close copies primary → backup. Use the generated `PersonaforgeDb` and a 30-second busy timeout. `SqlModelStore` upserts/selects/deletes by id.
 
-- [ ] **Step 4: Verify pass**
+- [x] **Step 4: Verify pass**
 
 Run: `./gradlew :shared:jvmTest --tests "com.personaforge.app.db.DatabaseRecoveryTest"`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add shared/src
