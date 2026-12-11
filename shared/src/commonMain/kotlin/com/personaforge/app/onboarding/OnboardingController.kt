@@ -98,7 +98,7 @@ class OnboardingController(
         }
     }
 
-    fun importModel(name: String, bytes: ByteArray): ImportResult {
+    suspend fun importModel(name: String, bytes: ByteArray): ImportResult {
         val safeName = name.substringAfterLast('/').substringAfterLast('\\')
         if (!safeName.endsWith(".gguf", ignoreCase = true)) return ImportResult.NotGguf
         if (bytes.size.toLong() > MAX_MODEL_BYTES) return ImportResult.TooLarge
@@ -108,6 +108,7 @@ class OnboardingController(
         fileSystem.createDirectories(dirs.models)
         val path = dirs.models / safeName
         fileSystem.write(path) { write(bytes) }
+        manager.registerImported(path, bytes.size.toLong())
         _state.update { it.copy(step = OnboardingStep.READY, importedPath = path, error = null) }
         return ImportResult.Imported(path)
     }

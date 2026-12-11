@@ -1,7 +1,9 @@
 package com.personaforge.app.model
 
 import com.personaforge.app.platform.AppDirs
+import com.personaforge.core.model.ModelCatalog
 import com.personaforge.core.model.ModelSpec
+import com.personaforge.core.model.ModelTier
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -75,6 +77,27 @@ class ModelManager(
         val model = store.find(id)
         store.remove(id)
         if (model != null) fileSystem.delete(model.path, mustExist = false)
+    }
+
+    suspend fun registerImported(path: Path, sizeBytes: Long): InstalledModel {
+        val known = ModelCatalog.all.firstOrNull { it.fileName == path.name }
+        val spec = known ?: ModelSpec(
+            id = "byom-${path.name.lowercase()}",
+            name = path.name.removeSuffix(".gguf"),
+            tier = ModelTier.STANDARD,
+            fileName = path.name,
+            url = "",
+            sha256 = "",
+            sizeBytes = sizeBytes,
+            params = "BYOM",
+            quant = "local",
+            contextLimit = 8192,
+            licenseName = "User-supplied",
+            licenseUrl = "",
+        )
+        val model = InstalledModel(spec = spec, path = path, installedAt = now())
+        store.record(model)
+        return model
     }
 
     private suspend fun performInstall(spec: ModelSpec): InstallResult {

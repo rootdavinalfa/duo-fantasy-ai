@@ -47,6 +47,14 @@ class ModelManagerTest {
         assertTrue(FileSystem.SYSTEM.exists(target / "model.gguf"))
     }
 
+    @Test
+    fun register_imported_records_path() = runBlocking {
+        val manager = manager(freeBytes = { 10_000_000 })
+        val path = Files.createTempDirectory("personaforge-import").resolve("custom.gguf").toOkioPath()
+        manager.registerImported(path, sizeBytes = 4)
+        assertEquals(path, manager.installed().single().path)
+    }
+
     private fun manager(freeBytes: () -> Long): ModelManager {
         val dir = Files.createTempDirectory("personaforge-manager").toOkioPath()
         val engine = MockEngine {
