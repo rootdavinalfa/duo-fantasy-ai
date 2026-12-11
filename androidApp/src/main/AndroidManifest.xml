@@ -5,7 +5,8 @@
 
     <application
         android:allowBackup="true"
-        android:label="PersonaForge"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
         android:supportsRtl="true">
         <activity
             android:name=".MainActivity"

@@ -837,7 +837,7 @@ git commit -m "feat: add chat and engine screens"
 - Consumes: everything in Phase 1.
 - Produces: `:desktopApp` DMG/MSI/DEB, Android debug APKs built against the GPU Llamatik source, CI artifacts, recorded KPI numbers and backend log lines.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```kotlin
 @Test fun desktop_flavor_is_direct() {
@@ -845,12 +845,12 @@ git commit -m "feat: add chat and engine screens"
 }
 ```
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `./gradlew :shared:jvmTest --tests "com.personaforge.app.AppConfigTest"`
 Expected: FAIL only if `AppConfig` is missing; otherwise this is the regression guard and passes after Step 3.
 
-- [ ] **Step 3: Configure distribution and CI**
+- [x] **Step 3: Configure distribution and CI**
 
 Desktop: `nativeDistributions { targetFormats(Dmg, Msi, Deb); packageName = "PersonaForge"; packageVersion = "0.1.0"; description = "Private on-device AI roleplay"; vendor = "PersonaForge" }`. Add `linux { packageName = "personaforge" }`, `windows { menuGroup = "PersonaForge" }` only where valid. macOS desktop uses the official Metal-enabled Llamatik JVM artifact; Linux desktop uses the official JAR's Vulkan variants; Windows desktop uses a CUDA build.
 
@@ -861,6 +861,8 @@ CI jobs: `test` (ubuntu, `:core:jvmTest :shared:jvmTest`), `android` (ubuntu; in
 Record benchmark numbers and backend proof from the real run in `docs/superpowers/notes/2026-12-11-phase-1-benchmark.md`: device, OS, model id, `gpuLayers`, native backend log line, TTFT, tok/s, peak RAM if available.
 
 - [ ] **Step 4: Verify Gate 1**
+
+> Blocked: no Android device/emulator attached; Llamatik Vulkan AAR build and desktop Metal log are still in progress. See `docs/superpowers/notes/2026-12-11-phase-1-benchmark.md`. Do not mark Gate 1 passed with a CPU-only run.
 
 Run:
 
@@ -875,7 +877,7 @@ LLAMATIK_CMAKE_ARGS="-DGGML_VULKAN=ON" ./gradlew \
 
 Then perform the Gate 1 GPU checks in the master plan: `gpuLayers = -1` on both targets, Metal log on macOS, Vulkan log in Android `logcat`, and the download-kill/resume + checksum checks. A CPU-only run does not pass.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add .github androidApp desktopApp shared docs/superpowers/notes
