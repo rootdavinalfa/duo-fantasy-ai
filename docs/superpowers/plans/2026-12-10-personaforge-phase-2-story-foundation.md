@@ -472,7 +472,7 @@ git commit -m "feat(core): add companion director and action chips"
 - Consumes: `GameStore`, `StoryDirector`, `CompanionDirector`, `PromptBuilder`, `InferenceEngine`, `ChipGenerator`.
 - Produces: `ChronicleController.load(storyId)`, `.send(text)`, `.stop()`, `.useItem(id)`, `.longRest()`, `state: StateFlow<ChronicleState>`; `PromptBuilder.chat(card, sheet, state, history, input)` overload.
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 ```kotlin
 @Test fun progress_turn_appends_scene_then_reply_and_saves_once() = runTest {
@@ -499,23 +499,23 @@ git commit -m "feat(core): add companion director and action chips"
 }
 ```
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `./gradlew :shared:jvmTest --tests "com.personaforge.app.chronicle.ChronicleControllerTest"`
 Expected: FAIL.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 `send` is serialized by a `Mutex`; ignore blank, streaming, downed, or missing-story sends. Steps: append the player message; run `StoryDirector.resolve`; if progress, append the scene and adopt the updated state/sheet; compute intent/tone; apply `CompanionDirector.delta` to the bond only when the story was not already completed and did not complete in this turn; stream the reply; append one companion message with `tone` and `delta` metadata; `GameStore.saveStory` once at the end with the full message list and a `saveSnapshot` for the turn. A kill before that save leaves the previous turn intact. On `Failed`, keep the player/scene and set `error`; on cancellation, keep partial text if non-empty. Canned source is used when `engine.status.value !is Ready`, and in tests. `useItem`/`longRest` update the character and save.
 
 Extend `PromptBuilder` with the overload that injects the state header exactly as in the master (`[Scene: … | Outfit: … | Mood: … | Affection: …/100 | Trust: …/100 | Tension: …/100]`) plus `<card>` and `<history>`.
 
-- [ ] **Step 4: Verify pass**
+- [x] **Step 4: Verify pass**
 
 Run: `./gradlew :shared:jvmTest --tests "com.personaforge.app.chronicle.ChronicleControllerTest"`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add core/src shared/src

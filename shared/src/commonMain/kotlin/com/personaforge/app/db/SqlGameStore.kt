@@ -5,7 +5,6 @@ import com.personaforge.core.character.CharacterSheet
 import com.personaforge.core.chat.ChatMessage
 import com.personaforge.core.chat.MessageRole
 import com.personaforge.core.companion.CompanionCard
-import com.personaforge.core.story.GameStore
 import com.personaforge.core.story.StorySnapshot
 import com.personaforge.core.story.StoryState
 import com.personaforge.core.story.StorySummary

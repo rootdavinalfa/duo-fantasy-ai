@@ -1,8 +1,11 @@
-package com.personaforge.core.story
+package com.personaforge.app.db
 
 import com.personaforge.core.character.CharacterSheet
 import com.personaforge.core.chat.ChatMessage
 import com.personaforge.core.companion.CompanionCard
+import com.personaforge.core.story.StorySnapshot
+import com.personaforge.core.story.StoryState
+import com.personaforge.core.story.StorySummary
 
 /** Frozen persistence contract from the master plan. */
 interface GameStore {
