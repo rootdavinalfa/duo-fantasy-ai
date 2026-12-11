@@ -540,7 +540,7 @@ git commit -m "feat(shared): add atomic chronicle turn pipeline"
 - Consumes: `ChronicleController`, `GameStore`, `AppConfig`.
 - Produces: `Screen` sealed type (`Chronicle`, `Setup`, `Stories`, `Character`, `Companions`, `Engine`); `ScreenStack.push/pop/reset`; `AppShell(config, appState, content)`; `ChronicleScreen`.
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 ```kotlin
 @Test fun back_from_pushed_screen_returns_to_chronicle_hub() {
@@ -557,21 +557,21 @@ git commit -m "feat(shared): add atomic chronicle turn pipeline"
 }
 ```
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `./gradlew :shared:jvmTest --tests "com.personaforge.app.ui.ScreenStackTest"`
 Expected: FAIL.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 Desktop shell: 210 dp sidebar (campaign block, New campaign, Play: Chronicle/Story/Companions, Configure: Engine) + 1230 dp max content canvas; phone: Chronicle header + 5-item bottom bar (Chronicle, Story, Companions, New, Engine) + scene rail collapsed into the header. Chronicle: companion sigil/name, scene header, bond HUD, HP/AC, messages, 2 chips above the composer, input + Send. Scroll to the latest exchange; show the “Waiting for …” status while streaming and Stop. `ScreenStack` root is Chronicle; `pop` at root is a no-op. Android controller D-pad/A/B key events drive focus, activate, and pop; desktop uses Escape to pop, arrows to move focus, and Enter to activate. The companion dialog closes before the screen pops. Do not claim desktop gamepad support (master decision 8).
 
-- [ ] **Step 4: Verify pass**
+- [x] **Step 4: Verify pass**
 
 Run: `./gradlew :shared:jvmTest --tests "com.personaforge.app.ui.*" :desktopApp:run`
 Expected: PASS; desktop shows the campaign shell.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add shared/src

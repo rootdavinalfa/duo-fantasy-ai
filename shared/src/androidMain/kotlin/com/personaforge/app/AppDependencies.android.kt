@@ -5,6 +5,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import com.personaforge.app.billing.FreeEntitlements
 import com.personaforge.app.db.SettingsStore
+import com.personaforge.app.db.SqlGameStore
 import com.personaforge.app.db.SqlModelStore
 import com.personaforge.app.db.androidDatabaseFactory
 import com.personaforge.app.engine.LlamatikEngine
@@ -69,5 +70,6 @@ private fun buildAndroidDeps(
         now = { nowMillis() },
         dirs = resolvedDirs,
         settings = settings,
+        gameStore = SqlGameStore(db),
     )
 }

@@ -6,6 +6,7 @@ import com.personaforge.app.App
 import com.personaforge.app.AppDependencies
 import com.personaforge.app.billing.FreeEntitlements
 import com.personaforge.app.db.SettingsStore
+import com.personaforge.app.db.SqlGameStore
 import com.personaforge.app.db.jvmDatabaseFactory
 import com.personaforge.app.platform.PlatformContext
 import com.personaforge.app.testAppDirs
@@ -39,6 +40,7 @@ class AppSmokeTest {
             now = { 0L },
             dirs = dirs,
             settings = SettingsStore(db),
+            gameStore = SqlGameStore(db),
         )
     }
 }

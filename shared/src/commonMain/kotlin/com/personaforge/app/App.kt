@@ -1,5 +1,12 @@
 package com.personaforge.app
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -7,7 +14,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import com.personaforge.app.chat.ChatScreen
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.personaforge.app.chronicle.ChronicleController
+import com.personaforge.app.chronicle.ChronicleScreen
 import com.personaforge.app.engine.EngineController
 import com.personaforge.app.engine.EngineScreen
 import com.personaforge.app.model.InstalledModel
@@ -15,16 +25,14 @@ import com.personaforge.app.onboarding.OnboardingController
 import com.personaforge.app.onboarding.OnboardingScreen
 import com.personaforge.app.platform.PlatformContext
 import com.personaforge.app.platform.totalRamGb
+import com.personaforge.app.ui.AppColors
+import com.personaforge.app.ui.AppShell
 import com.personaforge.app.ui.AppTheme
+import com.personaforge.app.ui.Screen
+import com.personaforge.app.ui.ScreenStack
+import com.personaforge.app.ui.ShellCampaign
 import com.personaforge.core.AppConfig
-import com.personaforge.core.companion.Bond
-import com.personaforge.core.companion.CompanionCard
-import com.personaforge.core.companion.CompanionVoice
-import com.personaforge.core.companion.ContentRating
-import com.personaforge.core.companion.Pronouns
 import okio.Path.Companion.toPath
-
-private enum class AppScreen { ONBOARDING, CHAT, ENGINE }
 
 @Composable
 fun App(
@@ -41,76 +49,98 @@ fun App(
                 scope = deps.scope,
             )
         }
-        val chat = remember(deps) { deps.chatController(phaseOneCompanion) }
+        var onboarded by remember { mutableStateOf(false) }
+        if (!onboarded) {
+            OnboardingScreen(onboarding) { onboarded = true }
+            return@AppTheme
+        }
+
         val engine = remember(deps) {
             EngineController(deps.engine, deps.modelManager, deps.settings, deps.scope)
         }
-        val chatState by chat.state.collectAsState()
+        val chronicle = remember(deps) {
+            ChronicleController(deps.engine, deps.gameStore, deps.scope, deps.preset)
+        }
         val engineState by engine.state.collectAsState()
-        var screen by remember { mutableStateOf(AppScreen.ONBOARDING) }
+        val chronicleState by chronicle.state.collectAsState()
         var models by remember { mutableStateOf<List<InstalledModel>>(emptyList()) }
+        val stack = remember { ScreenStack() }
+        val current = stack.current
 
-        LaunchedEffect(screen) {
-            models = deps.modelManager.discover()
+        LaunchedEffect(current) { models = deps.modelManager.discover() }
+        LaunchedEffect(deps) {
+            deps.gameStore.listStories().firstOrNull()?.let { chronicle.load(it.id) }
         }
 
-        when (screen) {
-            AppScreen.ONBOARDING -> OnboardingScreen(onboarding) { screen = AppScreen.CHAT }
-            AppScreen.CHAT -> ChatScreen(
-                state = chatState,
-                onSend = chat::send,
-                onStop = chat::stop,
-                onOpenEngine = { screen = AppScreen.ENGINE },
-                modelMissing = models.isEmpty(),
+        val campaign = chronicleState.story?.let { story ->
+            ShellCampaign(
+                title = story.board.title,
+                companionName = chronicleState.card?.name.orEmpty(),
+                questIndex = story.questIndex,
+                questCount = story.board.quests.size,
             )
-            AppScreen.ENGINE -> EngineScreen(
-                state = engineState,
-                models = models,
-                modelsDir = deps.modelManager.modelsDir.toString(),
-                onSelectPreset = engine::selectPreset,
-                onUpdateParams = { temperature, minP, topP, repeat, context, gpu ->
-                    engine.updateParams(
-                        temperature = temperature,
-                        minP = minP,
-                        topP = topP,
-                        repeatPenalty = repeat,
-                        contextLength = context,
-                        gpuLayers = gpu,
-                    )
-                },
-                onSelectModel = { engine.selectModel(it.spec) },
-                onChangeModelsDir = { folder ->
-                    runCatching {
-                        val path = folder.toPath()
-                        deps.modelManager.setModelsDir(path)
-                        deps.settings.put("models.dir", path.toString())
-                    }
-                },
-                onLoad = engine::load,
-                onUnload = engine::unload,
-            )
+        }
+
+        AppShell(
+            config = config,
+            campaign = campaign,
+            current = current,
+            onNavigate = stack::push,
+            onNewCampaign = { stack.push(Screen.Setup) },
+            onBack = { stack.pop() },
+        ) { screen ->
+            when (screen) {
+                Screen.Chronicle -> ChronicleScreen(
+                    state = chronicleState,
+                    onSend = chronicle::send,
+                    onStop = chronicle::stop,
+                    onOpenCharacter = { stack.push(Screen.Character) },
+                )
+                Screen.Engine -> EngineScreen(
+                    state = engineState,
+                    models = models,
+                    modelsDir = deps.modelManager.modelsDir.toString(),
+                    onSelectPreset = engine::selectPreset,
+                    onUpdateParams = { temperature, minP, topP, repeat, context, gpu ->
+                        engine.updateParams(
+                            temperature = temperature,
+                            minP = minP,
+                            topP = topP,
+                            repeatPenalty = repeat,
+                            contextLength = context,
+                            gpuLayers = gpu,
+                        )
+                    },
+                    onSelectModel = { engine.selectModel(it.spec) },
+                    onChangeModelsDir = { folder ->
+                        runCatching {
+                            val path = folder.toPath()
+                            deps.modelManager.setModelsDir(path)
+                            deps.settings.put("models.dir", path.toString())
+                        }
+                    },
+                    onLoad = engine::load,
+                    onUnload = engine::unload,
+                )
+                Screen.Setup -> Placeholder("New campaign", "The setup wizard arrives with Task 2.10.")
+                Screen.Stories -> Placeholder("Story manager", "Resume, switch and restart arrive with Task 2.12.")
+                Screen.Companions -> Placeholder("Companions", "The roster and creator arrive with Task 2.13.")
+                Screen.Character -> Placeholder("Character sheet", "The persistent sheet arrives with Task 2.11.")
+            }
         }
     }
 }
 
-private val phaseOneCompanion = CompanionCard(
-    id = "wren",
-    name = "Wren Ash",
-    pronouns = Pronouns.SHE_HER,
-    archetype = "Rogue",
-    sigil = "W",
-    custom = false,
-    avatarPath = null,
-    scenario = "A rain-soaked alley outside the Gilded Archive.",
-    location = "Gilded Archive",
-    outfit = "Hooded leathers",
-    mood = "Wary",
-    voice = CompanionVoice(
-        welcome = "You're late.",
-        guarded = "Stay where I can see you.",
-        open = "I'm glad you came.",
-    ),
-    exampleDialogue = "*She checks the lock twice.*",
-    startingBond = Bond(affection = 10, trust = 20, tension = 30),
-    rating = ContentRating.SFW,
-)
+@Composable
+private fun Placeholder(title: String, text: String) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(AppColors.ground)
+            .padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(title, style = MaterialTheme.typography.titleLarge, color = AppColors.text)
+        Text(text, color = AppColors.muted)
+    }
+}
