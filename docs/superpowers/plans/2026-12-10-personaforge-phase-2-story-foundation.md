@@ -717,7 +717,7 @@ git commit -m "feat: add persistent character sheet"
 - Consumes: `GameStore`, `StoryFactory`, `SeedCatalog`.
 - Produces: `StoriesController.state`, `.resume(id)`, `.restart(id)`, `.switchTo(id)`, `.newCampaign()`.
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 ```kotlin
 @Test fun restart_resets_story_but_preserves_character() = runTest {
@@ -740,21 +740,21 @@ git commit -m "feat: add persistent character sheet"
 }
 ```
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `./gradlew :shared:jvmTest --tests "com.personaforge.app.stories.StoriesControllerTest"`
 Expected: FAIL.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 Story screen: active story summary, quest list with key-item descriptions/locations, key-item checklist, completion/free-play status, catalog of prebuilt/custom/imported stories, and buttons Resume, Switch, Restart. Restart opens a confirmation that names the story and states exactly what resets (quests, key items, choices/flags, chat, location, bond) and what persists (character, level, gold, pack). On confirm: `StoryFactory.restart`, `GameStore.clearSnapshots(id)`, save story (which replaces messages), keep the character row. The catalog no longer contains the inline builder/import form; those live in the wizard. “New campaign” pushes Setup.
 
-- [ ] **Step 4: Verify pass**
+- [x] **Step 4: Verify pass**
 
 Run: `./gradlew :shared:jvmTest --tests "com.personaforge.app.stories.StoriesControllerTest"`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add shared/src

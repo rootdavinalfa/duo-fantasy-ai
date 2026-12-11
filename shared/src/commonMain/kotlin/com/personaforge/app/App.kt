@@ -29,6 +29,8 @@ import com.personaforge.app.platform.PlatformContext
 import com.personaforge.app.platform.totalRamGb
 import com.personaforge.app.setup.SetupController
 import com.personaforge.app.setup.SetupScreen
+import com.personaforge.app.stories.StoriesController
+import com.personaforge.app.stories.StoriesScreen
 import com.personaforge.app.ui.AppColors
 import com.personaforge.app.ui.AppShell
 import com.personaforge.app.ui.AppTheme
@@ -73,9 +75,13 @@ fun App(
         val character = remember(deps) {
             CharacterController(deps.gameStore, deps.scope)
         }
+        val stories = remember(deps) {
+            StoriesController(deps.gameStore, deps.scope)
+        }
         val engineState by engine.state.collectAsState()
         val chronicleState by chronicle.state.collectAsState()
         val characterState by character.state.collectAsState()
+        val storiesState by stories.state.collectAsState()
         var models by remember { mutableStateOf<List<InstalledModel>>(emptyList()) }
         val stack = remember { ScreenStack() }
         val current = stack.current
@@ -84,6 +90,7 @@ fun App(
         LaunchedEffect(deps) {
             deps.gameStore.listStories().firstOrNull()?.let { chronicle.load(it.id) }
             character.load()
+            stories.load()
         }
 
         val campaign = chronicleState.story?.let { story ->
@@ -144,7 +151,25 @@ fun App(
                     },
                     onCancel = { stack.pop() },
                 )
-                Screen.Stories -> Placeholder("Story manager", "Resume, switch and restart arrive with Task 2.12.")
+                Screen.Stories -> StoriesScreen(
+                    state = storiesState,
+                    onResume = { id ->
+                        stories.resume(id)
+                        deps.scope.launch { chronicle.load(id) }
+                        stack.reset()
+                    },
+                    onSwitch = { id ->
+                        stories.switchTo(id)
+                        deps.scope.launch { chronicle.load(id) }
+                        stack.reset()
+                    },
+                    onRestart = { id ->
+                        stories.restart(id)
+                        deps.scope.launch { chronicle.load(id) }
+                    },
+                    onNewCampaign = { stack.push(Screen.Setup) },
+                    onBack = { stack.pop() },
+                )
                 Screen.Companions -> Placeholder("Companions", "The roster and creator arrive with Task 2.13.")
                 Screen.Character -> CharacterScreen(
                     state = characterState,
