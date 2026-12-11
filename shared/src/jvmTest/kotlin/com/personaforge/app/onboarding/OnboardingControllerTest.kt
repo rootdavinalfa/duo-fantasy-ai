@@ -45,6 +45,23 @@ class OnboardingControllerTest {
         assertTrue(FileSystem.SYSTEM.exists(dirs.models / "external.gguf"))
     }
 
+    @Test
+    fun importing_file_already_in_models_folder_keeps_it() = runTest {
+        val dirs = testAppDirs()
+        FileSystem.SYSTEM.createDirectories(dirs.models)
+        val source = dirs.models / "in-place.gguf"
+        val magic = byteArrayOf(0x47, 0x47, 0x55, 0x46, 1, 2, 3, 4)
+        FileSystem.SYSTEM.write(source) { write(magic) }
+        val controller = OnboardingController(
+            totalRamGb = 8,
+            manager = testModelManager(dirs),
+            dirs = dirs,
+            scope = this,
+        )
+        controller.importModel("in-place.gguf", ByteArray(0), source.toString())
+        assertEquals(magic.toList(), FileSystem.SYSTEM.read(source) { readByteArray() }.toList())
+    }
+
     private fun controller(scope: CoroutineScope) = OnboardingController(
         totalRamGb = 8,
         manager = testModelManager(),

@@ -114,8 +114,10 @@ class OnboardingController(
             val header = runCatching { fileSystem.read(source) { readByteArray(GGUF_MAGIC.size.toLong()) } }
                 .getOrNull()
             if (header == null || !header.contentEquals(GGUF_MAGIC)) return ImportResult.NotGguf
-            fileSystem.source(source).buffer().use { input ->
-                fileSystem.sink(target).buffer().use { output -> input.readAll(output) }
+            if (source != target) {
+                fileSystem.source(source).buffer().use { input ->
+                    fileSystem.sink(target).buffer().use { output -> input.readAll(output) }
+                }
             }
             manager.registerImported(target, meta.size ?: 0L)
             _state.update { it.copy(step = OnboardingStep.READY, importedPath = target, error = null) }
