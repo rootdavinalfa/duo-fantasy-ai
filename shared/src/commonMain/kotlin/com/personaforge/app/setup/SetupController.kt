@@ -52,7 +52,7 @@ class SetupController(
             is SetupResult.Ready -> {
                 val id = idFactory()
                 val story = ready.state.copy(id = id)
-                wizard.state.character?.let { store.saveCharacter(it) }
+                wizard.state.character.let { store.saveCharacter(it) }
                 store.saveCompanion(ready.companion)
                 store.saveStory(StorySnapshot(story, emptyList()))
                 store.saveSetting("active.story", id)

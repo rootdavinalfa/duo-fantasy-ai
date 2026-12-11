@@ -775,7 +775,7 @@ git commit -m "feat: add story manager with restart and switching"
 - Consumes: `GameStore`, `SeedCatalog`, `CompanionCardCodec`, `PngCardCodec`, `Flavor`.
 - Produces: `CompanionsController.state`, `.select(id)`, `.create(fields): CompanionCreateResult`, `.importJson(text)`, `.importPng(bytes)`, `.exportJson(id)`, `.exportPng(id, sourcePng)`; `CompanionCreateResult` (`Created(card)` / `Invalid(reason: CompanionError)` / `UpgradeRequired`); `CompanionError.NAME_REQUIRED`.
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 ```kotlin
 @Test fun create_requires_name_and_defaults_scene_fields() = runTest {
@@ -793,21 +793,21 @@ git commit -m "feat: add story manager with restart and switching"
 }
 ```
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `./gradlew :shared:jvmTest --tests "com.personaforge.app.companions.CompanionsControllerTest"`
 Expected: FAIL.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 Grid of six designed + custom companions; show the active story's companion and bond; a dialog opens on select with sigil, archetype, voice lines, and a “Use in campaign” action only where the wizard allows it. Creator form: name, pronouns, archetype, sigil, optional avatar (local picker, copied into app storage and referenced by `avatarPath`), scenario, location, outfit, mood, welcome/guarded/open lines, example dialogue, starting bond. Import JSON/PNG via `DocumentPicker`; export JSON (share/save) and PNG (requires a source PNG; use a bundled 1×1 placeholder if none). No edit/delete custom companions in this phase. All imports go through the codec caps.
 
-- [ ] **Step 4: Verify pass**
+- [x] **Step 4: Verify pass**
 
 Run: `./gradlew :shared:jvmTest --tests "com.personaforge.app.companions.CompanionsControllerTest"`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add shared/src

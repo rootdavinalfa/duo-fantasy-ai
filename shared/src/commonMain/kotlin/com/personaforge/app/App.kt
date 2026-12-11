@@ -20,6 +20,8 @@ import com.personaforge.app.chronicle.ChronicleController
 import com.personaforge.app.chronicle.ChronicleScreen
 import com.personaforge.app.character.CharacterController
 import com.personaforge.app.character.CharacterScreen
+import com.personaforge.app.companions.CompanionsController
+import com.personaforge.app.companions.CompanionsScreen
 import com.personaforge.app.engine.EngineController
 import com.personaforge.app.engine.EngineScreen
 import com.personaforge.app.model.InstalledModel
@@ -77,6 +79,9 @@ fun App(
         }
         val stories = remember(deps) {
             StoriesController(deps.gameStore, deps.scope)
+        }
+        val companions = remember(deps) {
+            CompanionsController(deps.gameStore, deps.flavor, deps.scope)
         }
         val engineState by engine.state.collectAsState()
         val chronicleState by chronicle.state.collectAsState()
@@ -170,7 +175,7 @@ fun App(
                     onNewCampaign = { stack.push(Screen.Setup) },
                     onBack = { stack.pop() },
                 )
-                Screen.Companions -> Placeholder("Companions", "The roster and creator arrive with Task 2.13.")
+                Screen.Companions -> CompanionsScreen(companions, onBack = { stack.pop() })
                 Screen.Character -> CharacterScreen(
                     state = characterState,
                     onClass = character::setClass,
