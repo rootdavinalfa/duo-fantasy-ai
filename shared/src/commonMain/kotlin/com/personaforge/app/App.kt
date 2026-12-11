@@ -51,7 +51,7 @@ fun App(
         var models by remember { mutableStateOf<List<InstalledModel>>(emptyList()) }
 
         LaunchedEffect(screen) {
-            models = deps.modelManager.installed()
+            models = deps.modelManager.discover()
         }
 
         when (screen) {

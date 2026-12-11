@@ -79,8 +79,18 @@ class ModelManager(
         if (model != null) fileSystem.delete(model.path, mustExist = false)
     }
 
-    suspend fun registerImported(path: Path, sizeBytes: Long): InstalledModel {
-        val known = ModelCatalog.all.firstOrNull { it.fileName == path.name }
+    suspend fun discover(): List<InstalledModel> {
+        if (!fileSystem.exists(currentModelsDir)) return store.installed()
+        val known = store.installed().associateBy { it.path }
+        return fileSystem.list(currentModelsDir).mapNotNull { path ->
+            if (!path.name.endsWith(".gguf", ignoreCase = true)) return@mapNotNull null
+            val meta = fileSystem.metadataOrNull(path)
+            if (meta?.isRegularFile != true) return@mapNotNull null
+            known[path] ?: registerImported(path, meta.size ?: 0L)
+        }
+    }
+
+    suspend fun registerImported(path: Path, sizeBytes: Long): InstalledModel {        val known = ModelCatalog.all.firstOrNull { it.fileName == path.name }
         val spec = known ?: ModelSpec(
             id = "byom-${path.name.lowercase()}",
             name = path.name.removeSuffix(".gguf"),

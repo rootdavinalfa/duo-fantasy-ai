@@ -8,7 +8,7 @@ The model folder is no longer fixed to the platform default.
 2. `PERSONAFORGE_MODELS_DIR` environment variable.
 3. Platform default, e.g. `~/Library/Application Support/PersonaForge/models` on macOS.
 
-The Engine screen has a **Model folder** field and an **Apply folder** button. Applying a folder persists `models.dir`, creates the directory, and sends new downloads there immediately. Already-installed rows keep their absolute paths, so old models stay loadable.
+The Engine screen has a **Model folder** field and an **Apply folder** button. Applying a folder persists `models.dir`, creates the directory, and sends new downloads there immediately. Already-installed rows keep their absolute paths, so old models stay loadable. The folder is scanned on every app screen refresh: every regular `*.gguf` file is registered automatically, so dropping a model into the folder is enough.
 
 ## External drive
 

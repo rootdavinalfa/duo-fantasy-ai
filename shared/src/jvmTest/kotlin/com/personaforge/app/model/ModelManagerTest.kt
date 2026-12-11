@@ -48,6 +48,17 @@ class ModelManagerTest {
     }
 
     @Test
+    fun discovers_gguf_files_in_models_dir() = runBlocking {
+        val manager = manager(freeBytes = { 10_000_000 })
+        val dir = Files.createTempDirectory("personaforge-discover").toOkioPath()
+        FileSystem.SYSTEM.write(dir / "local.gguf") {
+            write(byteArrayOf(0x47, 0x47, 0x55, 0x46))
+        }
+        manager.setModelsDir(dir)
+        assertEquals(listOf("local.gguf"), manager.discover().map { it.path.name })
+    }
+
+    @Test
     fun register_imported_records_path() = runBlocking {
         val manager = manager(freeBytes = { 10_000_000 })
         val path = Files.createTempDirectory("personaforge-import").resolve("custom.gguf").toOkioPath()
