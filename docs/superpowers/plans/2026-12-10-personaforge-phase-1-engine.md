@@ -563,7 +563,7 @@ git commit -m "build: add GPU-enabled Llamatik artifacts"
 - Consumes: `InferenceEngine`, `GenerationParams`, `ModelSpec`.
 - Produces: `LlamatikEngine : InferenceEngine`; `AppDirs(root: Path, models: Path, db: Path, backups: Path)`; `defaultAppDirs(home: String, os: String): AppDirs`.
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 ```kotlin
 @Test fun dirs_follow_platform_conventions() {
@@ -581,12 +581,12 @@ git commit -m "build: add GPU-enabled Llamatik artifacts"
 }
 ```
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `./gradlew :shared:jvmTest --tests "com.personaforge.app.platform.AppDirsTest"`
 Expected: FAIL.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 `LlamatikEngine`:
 
@@ -609,7 +609,9 @@ Android `AppDirs` uses `context.getExternalFilesDir(null) ?: filesDir`; JVM uses
 Run: `./gradlew :shared:jvmTest`
 Then run the desktop app, download `qwen25-3b-q4`, load it, send “Say hello in one sentence.” Expected: tokens appear; Engine shows a loaded status; the native log contains `ggml_metal` (macOS) or `ggml_vulkan`/`ggml_cuda` (desktop GPU build). If the log only shows the CPU backend, stop and fix Task 1.7 before continuing. Record TTFT/tok-s and the backend log line in the task notes.
 
-- [ ] **Step 5: Commit**
+> `:shared:jvmTest` passed. Real-model smoke blocked on Task 1.7's GPU AAR and a 2.1 GB download; re-run at Gate 1.
+
+- [x] **Step 5: Commit**
 
 ```bash
 git add shared/src
