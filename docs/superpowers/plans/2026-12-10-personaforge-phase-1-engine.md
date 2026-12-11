@@ -341,7 +341,7 @@ git commit -m "feat(shared): add resumable GGUF downloader"
 - Consumes: `ResumableDownloader`, `ModelCatalog`, `AppDirs`.
 - Produces: `ModelManager.install(spec): InstallResult`, `.cancel(id)`, `.remove(id)`, `.installed(): List<InstalledModel>`, `.state(id): StateFlow<DownloadState>`; `ModelStore` interface; `InstallResult` sealed type.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```kotlin
 @Test fun refuses_install_without_headroom() = runBlocking {
@@ -356,12 +356,12 @@ git commit -m "feat(shared): add resumable GGUF downloader"
 }
 ```
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `./gradlew :shared:jvmTest --tests "com.personaforge.app.model.ModelManagerTest"`
 Expected: FAIL.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 `install` requires `freeBytes() > spec.sizeBytes + spec.sizeBytes / 10` (10% headroom), sets `DownloadState.Running`, delegates to the downloader into `AppDirs.models`, verifies/records `InstalledModel(spec, path, now())` in `ModelStore`, and emits `Installed`. Map failures to `ChecksumMismatch`, `NotEnoughSpace`, `DownloadFailed(message)`. `cancel` cancels the job and leaves the `.part`. `remove` deletes the file and the row.
 
@@ -372,7 +372,9 @@ Android worker: `CoroutineWorker` with unique work name `model-<id>`, `setForegr
 Run: `./gradlew :shared:jvmTest :androidApp:assemblePlaystoreDebug`
 Expected: PASS; install works on device while the app is backgrounded.
 
-- [ ] **Step 5: Commit**
+> Automated half passed (tests + APK green). Manual device check blocked: no Android device/emulator attached on 2026-12-11. Re-run before Gate 1.
+
+- [x] **Step 5: Commit**
 
 ```bash
 git add shared/src androidApp/src/main/AndroidManifest.xml
