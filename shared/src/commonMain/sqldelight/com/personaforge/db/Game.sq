@@ -1,0 +1,94 @@
+CREATE TABLE character_sheet (
+  id TEXT NOT NULL PRIMARY KEY,
+  json TEXT NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+
+CREATE TABLE companion (
+  id TEXT NOT NULL PRIMARY KEY,
+  json TEXT NOT NULL,
+  custom INTEGER NOT NULL,
+  rating TEXT NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+
+CREATE TABLE story (
+  id TEXT NOT NULL PRIMARY KEY,
+  json TEXT NOT NULL,
+  status TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+
+CREATE TABLE message (
+  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  story_id TEXT NOT NULL,
+  turn_index INTEGER NOT NULL,
+  role TEXT NOT NULL,
+  text TEXT NOT NULL,
+  meta_json TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+
+CREATE TABLE story_snapshot (
+  story_id TEXT NOT NULL,
+  turn_index INTEGER NOT NULL,
+  state_json TEXT NOT NULL,
+  PRIMARY KEY (story_id, turn_index)
+);
+
+CREATE TABLE lorebook (
+  id TEXT NOT NULL PRIMARY KEY,
+  json TEXT NOT NULL
+);
+
+saveCharacter:
+INSERT OR REPLACE INTO character_sheet(id, json, updated_at) VALUES ('player', ?, ?);
+
+selectCharacter:
+SELECT json FROM character_sheet LIMIT 1;
+
+saveCompanion:
+INSERT OR REPLACE INTO companion(id, json, custom, rating, updated_at) VALUES (?, ?, ?, ?, ?);
+
+listCompanions:
+SELECT json FROM companion ORDER BY custom, id;
+
+selectCompanion:
+SELECT json FROM companion WHERE id = ?;
+
+deleteCompanion:
+DELETE FROM companion WHERE id = ?;
+
+insertStory:
+INSERT OR IGNORE INTO story(id, json, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?);
+
+updateStory:
+UPDATE story SET json = ?, status = ?, updated_at = ? WHERE id = ?;
+
+selectStories:
+SELECT json, updated_at FROM story ORDER BY updated_at DESC;
+
+selectStory:
+SELECT json FROM story WHERE id = ?;
+
+deleteStory:
+DELETE FROM story WHERE id = ?;
+
+deleteMessages:
+DELETE FROM message WHERE story_id = ?;
+
+insertMessage:
+INSERT INTO message(story_id, turn_index, role, text, meta_json, created_at) VALUES (?, ?, ?, ?, ?, ?);
+
+selectMessages:
+SELECT turn_index, role, text, meta_json FROM message WHERE story_id = ? ORDER BY turn_index, id;
+
+saveSnapshot:
+INSERT OR REPLACE INTO story_snapshot(story_id, turn_index, state_json) VALUES (?, ?, ?);
+
+selectSnapshot:
+SELECT state_json FROM story_snapshot WHERE story_id = ? AND turn_index = ?;
+
+deleteSnapshots:
+DELETE FROM story_snapshot WHERE story_id = ?;

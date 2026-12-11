@@ -38,10 +38,8 @@ class DatabaseFactory(
     }
 
     private fun openOnce(): PersonaforgeDb {
-        val fresh = !fileSystem.exists(path)
         val newDriver = createDriver()
         driver = newDriver
-        if (fresh) PersonaforgeDb.Schema.create(newDriver)
         val database = PersonaforgeDb(newDriver)
         database.settingsQueries.selectValue("__probe__").executeAsOneOrNull()
         openedOk = true

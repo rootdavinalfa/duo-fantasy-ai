@@ -281,7 +281,7 @@ git commit -m "feat(core): validate imported storyboards"
 - Consumes: `GameStore` from master, `StoryState`, `StorySnapshot`, `StorySummary`, `CharacterSheet`, `CompanionCard`.
 - Produces: `SqlGameStore : GameStore`; `StoryCodec.encode/decode`; schema version 2.
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 ```kotlin
 @Test fun story_round_trip_preserves_state_and_messages() = runBlocking {
@@ -301,12 +301,12 @@ git commit -m "feat(core): validate imported storyboards"
 }
 ```
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `./gradlew :shared:jvmTest --tests "com.personaforge.app.db.SqlGameStoreTest"`
 Expected: FAIL.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 Tables (in `Game.sq` and `1.sqm` for upgrades): `character_sheet(id TEXT PK, json TEXT, updated_at INTEGER)`, `companion(id TEXT PK, json TEXT, custom INTEGER, rating TEXT, updated_at INTEGER)`, `story(id TEXT PK, json TEXT, status TEXT, created_at INTEGER, updated_at INTEGER)`, `message(id INTEGER PK AUTOINCREMENT, story_id TEXT, turn_index INTEGER, role TEXT, text TEXT, meta_json TEXT, created_at INTEGER)`, `lorebook(id TEXT PK, json TEXT)`. `story.json` excludes messages; `message` rows are ordered by `turn_index, id`.
 
@@ -314,12 +314,12 @@ Tables (in `Game.sq` and `1.sqm` for upgrades): `character_sheet(id TEXT PK, jso
 
 Use `Json { ignoreUnknownKeys = true; encodeDefaults = true }`. Add `@Serializable` to all core models/enums (Modify the Phase 1/2 core files). Migration test executes the v1 SQL manually, inserts rows, sets `PRAGMA user_version=1`, calls `Schema.migrate`.
 
-- [ ] **Step 4: Verify pass**
+- [x] **Step 4: Verify pass**
 
 Run: `./gradlew :shared:jvmTest --tests "com.personaforge.app.db.*"`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add core/src shared/src

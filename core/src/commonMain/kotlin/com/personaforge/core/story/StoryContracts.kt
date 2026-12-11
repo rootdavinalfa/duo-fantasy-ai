@@ -1,6 +1,7 @@
 package com.personaforge.core.story
 
 import com.personaforge.core.character.Ability
+import com.personaforge.core.chat.ChatMessage
 import com.personaforge.core.companion.Bond
 import kotlinx.serialization.Serializable
 
@@ -71,4 +72,17 @@ data class StoryState(
     val summary: String,
     val summaryThroughTurn: Int,
     val source: StoryboardSource,
+)
+
+@Serializable
+data class StorySnapshot(val state: StoryState, val messages: List<ChatMessage>)
+
+data class StorySummary(
+    val id: String,
+    val title: String,
+    val companionName: String,
+    val status: StoryStatus,
+    val questIndex: Int,
+    val questCount: Int,
+    val updatedAt: Long,
 )

@@ -1,0 +1,23 @@
+package com.personaforge.core.story
+
+import com.personaforge.core.character.CharacterSheet
+import com.personaforge.core.chat.ChatMessage
+import com.personaforge.core.companion.CompanionCard
+
+/** Frozen persistence contract from the master plan. */
+interface GameStore {
+    suspend fun loadCharacter(): CharacterSheet?
+    suspend fun saveCharacter(sheet: CharacterSheet)
+    suspend fun listCompanions(): List<CompanionCard>
+    suspend fun saveCompanion(card: CompanionCard)
+    suspend fun deleteCompanion(id: String)
+    suspend fun listStories(): List<StorySummary>
+    suspend fun loadStory(id: String): StorySnapshot?
+    suspend fun saveStory(snapshot: StorySnapshot)
+    suspend fun deleteStory(id: String)
+    suspend fun saveSnapshot(storyId: String, turn: Int, state: StoryState)
+    suspend fun loadSnapshot(storyId: String, turn: Int): StoryState?
+    suspend fun clearSnapshots(storyId: String)
+    suspend fun saveSetting(key: String, value: String)
+    suspend fun setting(key: String): String?
+}
