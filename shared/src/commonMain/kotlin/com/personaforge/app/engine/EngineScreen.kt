@@ -25,6 +25,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.personaforge.app.model.InstalledModel
 import com.personaforge.app.ui.AppColors
+import kotlinx.coroutines.launch
+import okio.Path.Companion.toPath
 import kotlin.math.roundToInt
 
 @Composable
@@ -38,7 +40,11 @@ fun EngineScreen(
     onChangeModelsDir: (String) -> Unit,
     onLoad: () -> Unit,
     onUnload: () -> Unit,
+    onImportLegacy: (suspend (String) -> com.personaforge.app.legacy.ImportReport)? = null,
 ) {
+    val picker = com.personaforge.app.platform.rememberDocumentPicker()
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var legacySummary by remember { mutableStateOf<String?>(null) }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -68,6 +74,32 @@ fun EngineScreen(
             onClick = { onChangeModelsDir(folder.trim()) },
             modifier = Modifier.fillMaxWidth(),
         ) { Text("Apply folder") }
+
+        if (onImportLegacy != null) {
+            OutlinedButton(
+                onClick = {
+                    scope.launch {
+                        val file = picker.pick() ?: return@launch
+                        val text = file.sourcePath
+                            ?.let { path ->
+                                runCatching {
+                                    okio.FileSystem.SYSTEM.read(path.toPath()) { readUtf8() }
+                                }.getOrNull()
+                            }
+                            ?: file.bytes.decodeToString()
+                        val report = onImportLegacy(text)
+                        legacySummary = buildString {
+                            append("Imported ${report.stories.size} stories, ${report.companions.size} companions")
+                            append(if (report.character != null) ", character ${report.character.name}" else "")
+                            append(".")
+                            if (report.warnings.isNotEmpty()) append(" ${report.warnings.joinToString(" ")}")
+                        }
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text("Import prototype save") }
+            if (legacySummary != null) Text(legacySummary!!, color = AppColors.muted)
+        }
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = onLoad) { Text("Load") }

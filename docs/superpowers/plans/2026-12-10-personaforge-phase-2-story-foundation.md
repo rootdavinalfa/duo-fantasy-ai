@@ -829,7 +829,7 @@ git commit -m "feat: add companion roster, creator, and card import"
 - Consumes: `GameStore`, `CompanionCardCodec`, `SeedCatalog`, `StoryState`.
 - Produces: `LegacySaveImporter.import(json, store): ImportReport(character, companions, stories, warnings)`.
 
-- [ ] **Step 1: Write the fixture and failing test**
+- [x] **Step 1: Write the fixture and failing test**
 
 Commit a hand-authored v4 save with `version: 4`, a Wizard `Rowan Vale` (`xp: 23`, `gold: 40`, inventory potion×2), one custom companion (`Wren Ash`), two stories: The Gilded Archive completed with 3/3 key items and 6 messages, and The Hollowwood Crossing active at quest 1 with 4 messages; `activeStoryId` = gilded-archive.
 
@@ -854,21 +854,21 @@ Commit a hand-authored v4 save with `version: 4`, a Wizard `Rowan Vale` (`xp: 23
 }
 ```
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `./gradlew :shared:jvmTest --tests "com.personaforge.app.legacy.LegacySaveImporterTest"`
 Expected: FAIL.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 Read the `persist()` shape (`app.js:926-948`): version, presetId/values ignored, character, companions, stories, activeStoryId. Reject versions >4. Map the character with `ensureCharacter` clamps; map custom companions through `CompanionCardCodec`; for each story resolve the companion (seed or custom), map quests + key items by `keyItemId`, statuses/steps, meters, location, flags, completedAt, and chat roles (`you`→YOU, `them`→THEM, `scene`→SCENE; assign sequential turns where missing). For v2 saves with no `stories` array, port `migrateLegacy` (`app.js:888-924`): create prebuilt stories for companions that have `chats[companionId]` or the active `personaId`, restore `meters[companionId]` and `lastReply`, and use the template's designed companion. Run all writes in one `GameStore` transaction. Warnings (not failures) for unknown companion ids: attach the first seed companion and report it. Add “Import prototype save” to Engine/Settings with `DocumentPicker`, showing a summary before writing.
 
-- [ ] **Step 4: Verify pass**
+- [x] **Step 4: Verify pass**
 
 Run: `./gradlew :shared:jvmTest --tests "com.personaforge.app.legacy.LegacySaveImporterTest"`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add shared/src

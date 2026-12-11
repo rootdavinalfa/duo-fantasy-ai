@@ -1,0 +1,76 @@
+{
+  "version": 2,
+  "character": {
+    "name": "Rowan Vale",
+    "classId": "wizard",
+    "race": "Human",
+    "background": "Sage",
+    "xp": 23,
+    "gold": 40,
+    "abilities": {
+      "STR": 8,
+      "DEX": 13,
+      "CON": 12,
+      "INT": 16,
+      "WIS": 12,
+      "CHA": 10
+    },
+    "inventory": [
+      {
+        "id": "potion",
+        "qty": 2
+      }
+    ],
+    "hp": 8
+  },
+  "companions": [],
+  "chats": {
+    "lyra": [
+      {
+        "who": "scene",
+        "title": "The golden archive",
+        "check": "",
+        "effects": "",
+        "text": "The archive opens before you."
+      },
+      {
+        "who": "them",
+        "text": "The vault remembers us both."
+      },
+      {
+        "who": "you",
+        "text": "Then let it remember what we came for."
+      }
+    ],
+    "fen": [
+      {
+        "who": "scene",
+        "title": "The Hollowwood Crossing",
+        "check": "",
+        "effects": "",
+        "text": "The forest closes behind you."
+      },
+      {
+        "who": "them",
+        "text": "Do not look at the trees for too long."
+      }
+    ]
+  },
+  "meters": {
+    "lyra": {
+      "affection": 55,
+      "trust": 45,
+      "tension": 15
+    },
+    "fen": {
+      "affection": 30,
+      "trust": 25,
+      "tension": 40
+    }
+  },
+  "lastReply": {
+    "lyra": 3,
+    "fen": 2
+  },
+  "personaId": "lyra"
+}

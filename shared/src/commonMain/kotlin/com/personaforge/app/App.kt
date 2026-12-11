@@ -24,6 +24,7 @@ import com.personaforge.app.companions.CompanionsController
 import com.personaforge.app.companions.CompanionsScreen
 import com.personaforge.app.engine.EngineController
 import com.personaforge.app.engine.EngineScreen
+import com.personaforge.app.legacy.LegacySaveImporter
 import com.personaforge.app.model.InstalledModel
 import com.personaforge.app.onboarding.OnboardingController
 import com.personaforge.app.onboarding.OnboardingScreen
@@ -147,6 +148,15 @@ fun App(
                     },
                     onLoad = engine::load,
                     onUnload = engine::unload,
+                    onImportLegacy = { json ->
+                        val report = LegacySaveImporter.import(json, deps.gameStore)
+                        deps.scope.launch {
+                            stories.load()
+                            character.load()
+                            deps.gameStore.listStories().firstOrNull()?.let { chronicle.load(it.id) }
+                        }
+                        report
+                    },
                 )
                 Screen.Setup -> SetupScreen(
                     controller = setup,
