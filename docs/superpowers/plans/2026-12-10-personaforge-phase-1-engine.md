@@ -769,7 +769,7 @@ git commit -m "feat: add onboarding and theme"
 - Consumes: `ChatController`, `ModelManager`, `GameStore`, `SamplerPresets`, `LlamatikEngine`.
 - Produces: `ChatScreen(state, onSend, onStop)`, `EngineController.state`, `.selectPreset(id)`, `.update(params)`, `.load()`, `.unload()`, `.selectModel(spec)`; persisted settings keys `preset.id`, `params.json`, `model.id`.
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 ```kotlin
 @Test fun preset_selection_persists_and_maps_params() = runTest {
@@ -797,12 +797,12 @@ git commit -m "feat: add onboarding and theme"
 }
 ```
 
-- [ ] **Step 2: Run to verify failure**
+- [x] **Step 2: Run to verify failure**
 
 Run: `./gradlew :shared:jvmTest --tests "com.personaforge.app.engine.EngineControllerTest"`
 Expected: FAIL.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 Chat screen: message list (user right/accent border, companion left/raised, scene full-width rule), streaming bubble with a caret, Stop button while streaming, error banner, input with Send (Enter sends, Shift+Enter newline on desktop), and a model-missing banner. Auto-scroll to the last exchange.
 
@@ -813,7 +813,9 @@ Engine screen: installed model card, load/unload, preset chips (Balanced/Creativ
 Run: `./gradlew :shared:jvmTest :desktopApp:run`
 Expected: PASS; on desktop download/load a model, send a message, see tokens, Stop works, Engine shows stats. With `GPU layers: All`, the native log shows Metal on macOS; loading succeeds and TTFT is recorded. Do not accept a run where the log shows only the CPU backend.
 
-- [ ] **Step 5: Commit**
+> `:core:jvmTest` + `:shared:jvmTest` pass (EngineController 3/3, ChatScreen 1/1). Interactive download/stream/Stop check blocked: no model and no GUI session; re-run at Gate 1.
+
+- [x] **Step 5: Commit**
 
 ```bash
 git add shared/src

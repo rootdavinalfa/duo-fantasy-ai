@@ -33,10 +33,10 @@ class SqlModelStore(private val db: PersonaforgeDb) : ModelStore {
 }
 
 class SettingsStore(private val db: PersonaforgeDb) {
-    suspend fun get(key: String): String? =
+    fun get(key: String): String? =
         db.settingsQueries.selectValue(key).executeAsOneOrNull()
 
-    suspend fun put(key: String, value: String) {
+    fun put(key: String, value: String) {
         db.settingsQueries.upsert(key, value)
     }
 }

@@ -8,7 +8,7 @@ if [ ! -d "$src/.git" ]; then
 fi
 # Android: Vulkan backend in the AAR.
 spirv_dir="$(brew --prefix spirv-headers 2>/dev/null || true)/share/cmake/SPIRV-Headers"
-cmake_args="-DGGML_VULKAN=ON"
+cmake_args="-DGGML_VULKAN=ON -DANDROID_PLATFORM=android-28"
 if [ -d "$spirv_dir" ]; then
   cmake_args="$cmake_args -DSPIRV-Headers_DIR=$spirv_dir"
 fi
